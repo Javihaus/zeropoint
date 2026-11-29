@@ -22,7 +22,7 @@ theme:
   logo: assets/logo.png
   favicon: assets/favicon.png
   font:
-    text: Archivo
+    text: Jost
     code: IBM Plex Mono
   palette:
     - media: "(prefers-color-scheme: light)"

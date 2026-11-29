@@ -14,14 +14,14 @@
 
 <br>
 
-[![License](https://img.shields.io/github/license/Javihaus/zeropoint?color=0000FF&cacheSeconds=86400)](https://github.com/Javihaus/zeropoint/blob/main/LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/zeropoint?color=4169E1&cacheSeconds=3600)](https://pypi.org/project/zeropoint/)
-[![Docs](https://img.shields.io/badge/docs-javihaus.github.io-6a8bb5)](https://javihaus.github.io/zeropoint/)
-[![arXiv](https://img.shields.io/badge/arXiv-2611.12992-b31b1b.svg)](https://arxiv.org/abs/2611.12992)
+[![PyPI](https://img.shields.io/pypi/v/zeropoint?style=flat-square&labelColor=1C1C1E&color=D8D4CC&logo=pypi&logoColor=white&label=PyPI&cacheSeconds=3600)](https://pypi.org/project/zeropoint/)
+[![Docs](https://img.shields.io/badge/docs-javihaus.github.io-D8D4CC?style=flat-square&labelColor=1C1C1E&color=D8D4CC&logo=materialformkdocs&logoColor=white)](https://javihaus.github.io/zeropoint/)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.12992-D8D4CC?style=flat-square&labelColor=1C1C1E&color=D8D4CC&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2611.12992)
+[![License](https://img.shields.io/badge/license-Apache--2.0-D8D4CC?style=flat-square&labelColor=1C1C1E&color=D8D4CC&logo=apache&logoColor=white)](https://github.com/Javihaus/zeropoint/blob/main/LICENSE)
 
-[![Tests](https://github.com/Javihaus/zeropoint/actions/workflows/tests.yml/badge.svg)](https://github.com/Javihaus/zeropoint/actions/workflows/tests.yml)
-[![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Javihaus/zeropoint/badge)](https://scorecard.dev/viewer/?uri=github.com/Javihaus/zeropoint)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Javihaus/zeropoint/tests.yml?branch=main&style=flat-square&labelColor=1C1C1E&logo=githubactions&logoColor=white&label=tests)](https://github.com/Javihaus/zeropoint/actions/workflows/tests.yml)
+[![SLSA 3](https://img.shields.io/badge/SLSA-Build%20L3-D8D4CC?style=flat-square&labelColor=1C1C1E&color=D8D4CC)](https://slsa.dev)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/Javihaus/zeropoint?style=flat-square&labelColor=1C1C1E&color=D8D4CC&label=OpenSSF%20Scorecard)](https://scorecard.dev/viewer/?uri=github.com/Javihaus/zeropoint)
 
 <br>
 
@@ -39,7 +39,7 @@ so ZeroPoint can answer *none* with confidence.
 
 <table>
 <thead>
-<tr><th></th><th><img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-logo-256.png" width="44" alt=""><br>ZeroPoint</th><th>Strands Decider 2B ¹</th><th>Clef-flash ²</th><th>Semantic Router</th><th>Zero-shot NLI</th></tr>
+<tr><th></th><th><img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="44" alt=""><br>ZeroPoint</th><th>Strands Decider 2B ¹</th><th>Clef-flash ²</th><th>Semantic Router</th><th>Zero-shot NLI</th></tr>
 </thead>
 <tbody>
 <tr><td><b>Accuracy</b>: right answer, <i>none</i> included</td><td>53.6%</td><td><b>58.6%</b></td><td>53.3%</td><td>19.4%</td><td>20.7%</td></tr>
@@ -247,7 +247,7 @@ answering *none*, `zp.recalibrate(texts, labels)` refits just two numbers, in se
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/how-it-works.png" width="75%" alt="Which team should handle the message: Can I change my delivery address? The options Billing and Technical are energy wells; None of these is the flat ground at energy zero. The text lands on the ground, so ZeroPoint answers none with 0.96, while softmax splits it between billing 0.55 and technical 0.45.">
+<img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/how-it-works.png" width="75%" alt="Which team should handle the message: Can I change my delivery address? The options Billing and Technical are energy wells; None of these is the flat ground at energy zero. The text rests on the ground, at the zero point, so ZeroPoint answers none with 0.96, while softmax splits it between billing 0.55 and technical 0.45.">
 
 </div>
 
@@ -291,7 +291,9 @@ data. Details, with the criteria used to write the 5,000 examples, in
 
 The code is Apache 2.0. The model is built on
 [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT licence); the notices are in
-[NOTICE](https://github.com/Javihaus/zeropoint/blob/main/NOTICE).
+[NOTICE](https://github.com/Javihaus/zeropoint/blob/main/NOTICE). The visual identity (the sphere and the zero
+point, the colours, the type and the chart style) is defined in
+[DESIGN.md](https://github.com/Javihaus/zeropoint/blob/main/DESIGN.md).
 
 <br>
 

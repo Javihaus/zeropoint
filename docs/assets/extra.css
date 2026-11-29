@@ -1,9 +1,139 @@
-/* Colors of the README figures: blue #6a8bb5, orange #e07f5f. */
+/* The ZeroPoint identity on mkdocs-material. Every value is a token of
+ * DESIGN.md: ink, the warm greys of the sphere, and one signal, the dark
+ * orange of the zero point. */
+
 :root,
-[data-md-color-scheme="default"],
+[data-md-color-scheme="default"] {
+  --zp-ink: #1c1c1e;
+  --zp-graphite: #6b6964;
+  --zp-stone-dark: #8e8a83;
+  --zp-sand: #d8d4cc;
+  --zp-ivory: #f0eee9;
+  --zp-signal: #ff5a1f;
+  --zp-signal-deep: #c43d0b;
+
+  --md-default-bg-color: #ffffff;
+  --md-default-fg-color: var(--zp-ink);
+  --md-default-fg-color--light: var(--zp-graphite);
+  --md-default-fg-color--lighter: var(--zp-stone-dark);
+  --md-default-fg-color--lightest: var(--zp-sand);
+  --md-primary-fg-color: var(--zp-ink);          /* the header bar is ink */
+  --md-primary-fg-color--light: #2c2c2f;
+  --md-primary-fg-color--dark: #111112;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: var(--zp-signal-deep);   /* hover and focus: the signal */
+  --md-typeset-a-color: var(--zp-signal-deep);   /* 5.2:1 on white */
+  --md-code-bg-color: var(--zp-ivory);
+  --md-code-fg-color: var(--zp-ink);
+  --md-footer-bg-color: var(--zp-ink);
+  --md-footer-bg-color--dark: #111112;
+  --md-typeset-table-color: var(--zp-sand);
+}
+
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #6a8bb5;
-  --md-primary-fg-color--light: #86a3c9;
-  --md-primary-fg-color--dark: #4f6f97;
-  --md-accent-fg-color: #e07f5f;
+  --zp-ink: #f0eee9;
+  --zp-graphite: #b9b5ad;
+  --zp-signal: #ff5a1f;
+  --zp-signal-deep: #ff7a47;
+
+  --md-default-bg-color: #1c1c1e;
+  --md-default-fg-color: #f0eee9;
+  --md-default-fg-color--light: #b9b5ad;
+  --md-default-fg-color--lighter: #8e8a83;
+  --md-default-fg-color--lightest: #3a3936;
+  --md-primary-fg-color: #111112;
+  --md-primary-bg-color: #f0eee9;
+  --md-accent-fg-color: #ff7a47;
+  --md-typeset-a-color: #ff7a47;                 /* 6.6:1 on the dark ground */
+  --md-code-bg-color: #26262a;
+  --md-code-fg-color: #f0eee9;
+  --md-footer-bg-color: #111112;
+  --md-typeset-table-color: #3a3936;
+}
+
+/* Type: Jost for headings and the site name, Helvetica Neue for reading,
+ * IBM Plex Mono for code and every compared number. */
+:root {
+  --md-text-font: "Helvetica Neue", Helvetica, "Liberation Sans", Arial;
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4,
+.md-header__title,
+.md-nav__title {
+  font-family: "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+}
+
+/* Tables: no zebra, no vertical rules; the header over a darker rule. */
+.md-typeset table:not([class]) {
+  border: none;
+  box-shadow: none;
+}
+.md-typeset table:not([class]) th {
+  font-family: "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  background: transparent;
+  border-bottom: 1px solid var(--zp-stone-dark, #8e8a83);
+}
+.md-typeset table:not([class]) td {
+  border-top: none;
+  border-bottom: 1px solid var(--md-typeset-table-color);
+}
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: transparent;
+}
+
+/* Notes: the same border on all four sides; the kind is in the title. */
+.md-typeset .admonition,
+.md-typeset details {
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* The zero point: one small signal mark, under the site name. */
+.md-header__button.md-logo img {
+  height: 1.7rem;
+}
+
+/* Code reads in the grey scale: syntax colour would be colour without
+ * meaning, and the signal stays for the zero point. */
+[data-md-color-scheme="default"] {
+  --md-code-hl-keyword-color: #1c1c1e;
+  --md-code-hl-name-color: #1c1c1e;
+  --md-code-hl-function-color: #1c1c1e;
+  --md-code-hl-string-color: #6b6964;
+  --md-code-hl-number-color: #1c1c1e;
+  --md-code-hl-constant-color: #1c1c1e;
+  --md-code-hl-special-color: #6b6964;
+  --md-code-hl-operator-color: #6b6964;
+  --md-code-hl-punctuation-color: #6b6964;
+  --md-code-hl-comment-color: #8e8a83;
+  --md-code-hl-generic-color: #6b6964;
+  --md-code-hl-variable-color: #1c1c1e;
+}
+[data-md-color-scheme="slate"] {
+  --md-code-hl-keyword-color: #f0eee9;
+  --md-code-hl-name-color: #f0eee9;
+  --md-code-hl-function-color: #f0eee9;
+  --md-code-hl-string-color: #b9b5ad;
+  --md-code-hl-number-color: #f0eee9;
+  --md-code-hl-constant-color: #f0eee9;
+  --md-code-hl-special-color: #b9b5ad;
+  --md-code-hl-operator-color: #b9b5ad;
+  --md-code-hl-punctuation-color: #b9b5ad;
+  --md-code-hl-comment-color: #8e8a83;
+  --md-code-hl-generic-color: #b9b5ad;
+  --md-code-hl-variable-color: #f0eee9;
+}
+.md-typeset .highlight .k,
+.md-typeset .highlight .kn,
+.md-typeset .highlight .kd {
+  font-weight: 600;
 }
