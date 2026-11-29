@@ -1,16 +1,11 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-header.png" width="100%" alt="ZeroPoint: four spheres above a floor; three float at different heights, the fourth almost touches the ground">
+<img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="20%">
 
-<br>
+<br><br>
 
-# ZeroPoint: a CPU-first, energy-based decision model
+# ZeroPoint: a CPU-first, deterministic energy-based decision model
 
-**Picks the option that fits,**
-
-**or says none does,**
-
-**without being told that none is an option**
 
 <br>
 
@@ -31,6 +26,12 @@ ZeroPoint is a small energy-based model. It measures how well each option fits t
 level, zero, that stands for *none of these*. An option that fits no better than zero gets almost no probability,
 so ZeroPoint can answer *none* with confidence.
 
+<br>
+<div align="center">
+
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-header.png" width="100%" alt="ZeroPoint: four spheres above a floor; three float at different heights, the fourth almost touches the ground">
+
+</div>
 <br>
 
 <p><b>How to read the numbers.</b> Half of the cases have no right option. A random guess, with
