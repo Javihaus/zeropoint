@@ -29,6 +29,22 @@ match a test label. `synth/` describes how the 5,000 written examples were produ
 reduction, the confusable options, the long lists and the refit were added. It measures the variation between
 training seeds.
 
+## ZeroPoint 2.0
+
+`zp2/` holds the training of ZeroPoint 2.0, which continues the training of 1.1 with tickets from The Public Jira
+Dataset. It ran in Google Colab on an NVIDIA T4 GPU (`zp2/zeropoint_2.0.ipynb`, seed 0 is the released model).
+
+- `zp2.py` builds the training set, makes the lists of options from the components of each ticket, trains with
+  `fit_gpu.py` (a copy of `src/zeropoint/fit.py` that can run on a GPU) and measures each model on the three tests of
+  the README comparison.
+- `scan_jira_dump.py` reads the Jira dump and keeps the issues that have components.
+- `jira_keys_2.0.0.txt` lists the 3,000 Jira issues the released model saw (repository and key).
+
+The model was exported with `ZeroPoint.save`, which writes the same six files as 1.0, and the manifest of the package
+was completed by hand with the hashes and a short description of the training. The vocabulary and the tokenizer are
+the ones of 1.0; only `encoder.onnx` and `head.json` changed. The sources and licences of the data are in
+[docs/training-data.md](../docs/training-data.md).
+
 ## A known flaw in the dev split
 
 The dev data is split in two halves by a hash of the text: one half decides when to stop training, the other fits
