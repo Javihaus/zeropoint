@@ -1,10 +1,10 @@
-"""ZeroPoint 1.0: choose among a list of options, or say that none of them fits.
+"""ZeroPoint: choose among a list of options, or say that none of them fits.
 
     from zeropoint import ZeroPoint
     zp = ZeroPoint()
     d = zp.decide("Can you move 200 euros from my savings to my checking account?",
                   ["transfer", "balance", "pay bill"])
-    d.choice, d.confidence, d.p_none     # 'transfer', about 0.77, about 0.20
+    d.choice, d.confidence, d.p_none     # 'transfer', about 0.63, about 0.27
 
 One model reads the text and all the options together. Each option gets a well whose depth says how well it fits;
 "none of them" is a state with energy zero. The probabilities of the options and of "none" come from one Boltzmann

@@ -16,7 +16,7 @@ Load it once and reuse it. Loading checks every model file against its sha256 an
 ```python
 d = zp.decide("Can you move 200 euros from my savings to my checking account?",
               ["transfer", "balance", "pay bill"])
-d.choice        # "transfer" (probability about 0.77; none about 0.20)
+d.choice        # "transfer" (probability about 0.63; none about 0.27)
 ```
 
 The options are any short texts: intents, queue names, categories. ZeroPoint reads the text and all the options
@@ -49,7 +49,7 @@ By default ZeroPoint returns its most probable answer. To act only when it is co
 
 ```python
 d = zp.decide(text, options)
-if d.choice is None or d.confidence < 0.8:
+if d.choice is None or d.confidence < 0.5:
     send_to_person(text)
 else:
     route(text, d.choice)

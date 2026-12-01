@@ -42,27 +42,27 @@ TEST_ABOUT = {
 TEST_NAMES = {"bench2000": "2,000-case test", "snips": "SNIPS", "atis": "ATIS", "mtop_es": "MTOP (Spanish)",
               "hwu64": "HWU64", "clinc_real_indomain": "CLINC150 (20 options)", "tickets_made": "Tickets, queue removed",
               "tickets_far": "Tickets, unrelated texts"}
-SYSTEMS = ["zeropoint", "laya_none", "semantic_router", "nli", "strands_none", "clef_flash_none"]
+SYSTEMS = ["zeropoint", "zeropoint_1_1", "laya_none", "semantic_router", "nli", "strands_none", "clef_flash_none"]
 # Laya, Strands Decider, Clef-flash and the LLMs have no "none" answer of their own: every list they read has one
 # more option, "None of these" (see run.py). Their names here are their own names.
-NAMES = {"zeropoint": "ZeroPoint 1.0", "laya_none": "Laya", "semantic_router": "Semantic Router",
+NAMES = {"zeropoint": "ZeroPoint 2.0", "zeropoint_1_1": "ZeroPoint 1.1", "laya_none": "Laya", "semantic_router": "Semantic Router",
          "nli": "Zero-shot NLI", "strands_none": "Strands Decider 2B", "clef_flash_none": "Clef-flash"}
-ORDER = ["zeropoint", "strands_none", "clef_flash_none", "laya_none", "semantic_router", "nli",
+ORDER = ["zeropoint", "zeropoint_1_1", "strands_none", "clef_flash_none", "laya_none", "semantic_router", "nli",
          "llm_claude-haiku-5-5", "llm_claude-sonnet-5-5", "llm_claude-opus-5-5",
          "llm_gpt-6-luna", "llm_gpt-6_1-terra", "llm_gpt-6_1-sol"]
 # Systems run only on LLM_TESTS: they are left out of the eight-test tables and shown in the LLM comparison.
 LLM_TESTS_ONLY = ["strands_none", "clef_flash_none"]
-PAIRED_WITH = ("laya_none",)                 # systems compared with ZeroPoint case by case
-PROBABILITIES = {"zeropoint": True, "laya_none": True, "semantic_router": False, "nli": True,
+PAIRED_WITH = ("zeropoint_1_1", "laya_none")                 # systems compared with ZeroPoint case by case
+PROBABILITIES = {"zeropoint": True, "zeropoint_1_1": True, "laya_none": True, "semantic_router": False, "nli": True,
                  "strands_none": True, "clef_flash_none": True}
-TOGETHER = {"zeropoint": "yes", "laya_none": "yes", "semantic_router": "no", "nli": "no",
+TOGETHER = {"zeropoint": "yes", "zeropoint_1_1": "yes", "laya_none": "yes", "semantic_router": "no", "nli": "no",
             "strands_none": "yes", "clef_flash_none": "yes"}
 B = 2000
 EXTRA_PAIRED = set()
 from run import LLM_TESTS  # noqa: E402  (hosted LLMs are compared on these tests only, see run.py)
-LLM_BASELINES = ["zeropoint", "laya_none"]
+LLM_BASELINES = ["zeropoint", "zeropoint_1_1", "laya_none"]
 # The table at the top of the README: every system that answers on its own machine, on the three tests.
-DECISION_MODELS = ["zeropoint", "strands_none", "clef_flash_none", "semantic_router", "nli"]
+DECISION_MODELS = ["zeropoint", "zeropoint_1_1", "strands_none", "clef_flash_none", "semantic_router", "nli"]
 THRESHOLDS = (0.9, 0.7, 0.5)
 
 
@@ -93,7 +93,7 @@ def model_size(system, rows_by_test):
     def hub(repo, f):
         return os.path.getsize(hf_hub_download(repo, f, revision=REVISIONS[repo], local_files_only=True))
     try:
-        if system == "zeropoint":
+        if system in ("zeropoint", "zeropoint_1_1"):      # same architecture and files sizes in both versions
             import zeropoint
             d = os.path.join(os.path.dirname(zeropoint.__file__), "model")
             return sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d))
@@ -303,6 +303,8 @@ def main():
     from run import sample
     rng = np.random.default_rng(13)
     tests = {t: read_json(os.path.join(HERE, "tests", f"{t}.json")) for t in TESTS}
+    prev_path = os.path.join(HERE, "results", "summary.json")
+    prev = read_json(prev_path)["systems"] if os.path.exists(prev_path) else {}     # sizes of weights not on this machine
     summary = {"tests": {t: {"cases": len(tests[t]),
                              "with_right_option": sum(it["gold"] is not None for it in tests[t]),
                              "options": options_range(tests[t]),
@@ -336,7 +338,7 @@ def main():
             continue
         all_ms = np.concatenate([[x["ms"] for x in rows] for rows in rows_by_test.values()])
         res["ms_median_all"] = float(np.median(all_ms))
-        res["model_bytes"] = model_size(s, rows_by_test)
+        res["model_bytes"] = model_size(s, rows_by_test) or prev.get(s, {}).get("model_bytes")
         costs = [x["cost_usd"] for rows in rows_by_test.values() for x in rows if x.get("cost_usd") is not None]
         if costs:
             res["cost_usd_per_decision"] = float(np.mean(costs))
@@ -350,10 +352,10 @@ def main():
     lat = os.path.join(HERE, "out", "cpu_latency")             # written by cpu_latency.py
     if os.path.isdir(lat):
         ms = {}
-        for s in ("zeropoint", "strands_none"):
+        for s in [x for x in ("zeropoint", "zeropoint_1_1", "strands_none") if os.path.exists(os.path.join(lat, f"{x}.jsonl"))]:
             with open(os.path.join(lat, f"{s}.jsonl")) as f:
                 ms[s] = [json.loads(line)["ms"] for line in f if line.strip()]
-        summary["cpu_latency"] = {"cases": len(ms["zeropoint"]), "environment": read_json(os.path.join(lat, "environment.json")),
+        summary["cpu_latency"] = {"cases": len(ms["strands_none"]), "environment": read_json(os.path.join(lat, "environment.json")),
                                   **{s: {"median": float(np.median(v)), "p95": float(np.percentile(v, 95))} for s, v in ms.items()}}
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     with open(os.path.join(HERE, "results", "summary.json"), "w") as f:
@@ -418,7 +420,7 @@ def blocks(summary):
                     f"{runs_on(env(s), s)} | {size_of(summary, s) or ('–' if s.startswith('llm_') else '')} |")
     out["main"] = rows
 
-    rows = head(["System"] + tests + ["All three", "ZeroPoint − system"])
+    rows = head(["System"] + tests + ["All three", "ZeroPoint 2.0 − system"])
     for s in systems:
         rows.append(f"| {name(s)} | " + " | ".join(pct(r(s)["per_test"][t]["right"]) for t in T)
                     + f" | {pct(r(s)['right'])} | {signed((r(s).get('zeropoint_minus') or {}).get('right'))} |")
@@ -432,14 +434,14 @@ def blocks(summary):
                     + f" | {pct(order_on(summary, s, T))} |")
     out["order"] = rows
 
-    rows = head(["System"] + tests + ["All three", "ZeroPoint − system"])
+    rows = head(["System"] + tests + ["All three", "ZeroPoint 2.0 − system"])
     for s in local:
         rows.append(f"| {name(s)} | " + " | ".join(pct(r(s)["per_test"][t]["choice"]) for t in T)
                     + f" | {pct(r(s)['choice'])} | {signed((r(s).get('zeropoint_minus') or {}).get('choice'))} |")
     out["choice"] = rows
 
     prob = [s for s in systems if r(s).get("silent") is not None]
-    rows = head(["System"] + tests + ["All three", "ZeroPoint − system"])
+    rows = head(["System"] + tests + ["All three", "ZeroPoint 2.0 − system"])
     for s in prob:
         rows.append(f"| {name(s)} | " + " | ".join(pct(r(s)["per_test"][t]["silent"]) for t in T)
                     + f" | {pct(r(s)['silent'])} | {signed((r(s).get('zeropoint_minus') or {}).get('silent'))} |")
@@ -469,7 +471,7 @@ def blocks(summary):
     L = summary.get("cpu_latency")
     if L:
         rows = head(["System", "Latency, median", "Latency, 95th percentile"])
-        for s in ("zeropoint", "strands_none"):
+        for s in [x for x in ("zeropoint", "zeropoint_1_1", "strands_none") if x in L]:
             rows.append(f"| {name(s)} | {ms(L[s]['median'])} | {ms(L[s]['p95'])} |")
         out["same_cpu"] = rows
 
@@ -500,7 +502,7 @@ SECTIONS = [("main", "All systems, on the three tests"), ("right", "Right decisi
             ("order", "Same answer whatever the order of the options"), ("choice", "Right option, when one is right"),
             ("silent", "Silent mistakes"), ("thresholds", "Silent mistakes at other confidence thresholds"),
             ("strands_minus", "Strands Decider 2B − each LLM, case by case"), ("latency", "Latency and size"),
-            ("same_cpu", "ZeroPoint and Strands Decider on the same CPU"), ("llm_how", "How the LLMs answered"),
+            ("same_cpu", "ZeroPoint 1.1 and Strands Decider on the same CPU"), ("llm_how", "How the LLMs answered"),
             ("eight", "Eight tests: the systems that run on a CPU")]
 
 
@@ -576,9 +578,9 @@ SAMPLE_NOTE = (
     "zero-shot NLI reads (150 cases with a right option and 150 without, per test), so all rows come from "
     "identical cases. Mean over the eight tests.")
 PAIRED_NOTE = (
-    "Difference in percentage points between ZeroPoint and the other system on the same cases, with its 95% interval "
-    "from a paired bootstrap (2,000 resamples of the cases). Choice: positive means ZeroPoint picks the right option "
-    "more often. Sure and wrong: negative means ZeroPoint is confidently wrong less often. When the interval does not "
+    "Difference in percentage points between ZeroPoint 2.0 and the other system on the same cases, with its 95% interval "
+    "from a paired bootstrap (2,000 resamples of the cases). Choice: positive means ZeroPoint 2.0 picks the right option "
+    "more often. Sure and wrong: negative means ZeroPoint 2.0 is confidently wrong less often. When the interval does not "
     "include zero, the difference is not due to chance in the choice of cases.")
 TESTS_NOTE = (
     "In a case with a right option, the right option is on the list among others. In a case without "
@@ -636,7 +638,7 @@ def tables(summary):
     for s in list(PAIRED_WITH) + sorted(EXTRA_PAIRED):
         if s not in S:
             continue
-        lines += ["", f"## ZeroPoint − {S[s]['name']}, case by case", "",
+        lines += ["", f"## ZeroPoint 2.0 − {S[s]['name']}, case by case", "",
                   "| Test | Choice | Sure and wrong |", "|---|---|---|"]
         for t in TESTS:
             zm = S[s]["tests"].get(t, {}).get("zeropoint_minus", {})

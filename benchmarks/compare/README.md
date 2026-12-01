@@ -4,7 +4,8 @@ ZeroPoint against other ways of picking one option from a list for a text, or sa
 
 | System | What it is |
 |---|---|
-| **ZeroPoint 1.0** | this repository, default settings |
+| **ZeroPoint 2.0** | this repository, default settings |
+| **ZeroPoint 1.1** | the release before 2.0, the same model as 1.0, run again on the machine of the 2.0 rows (`out/zeropoint_1_1`) |
 | **Laya** | Laya 0.4.21 (its recommended `Router`), with one more option, "None of these", added to every list |
 | **Semantic Router** | Semantic Router 1.1.1, one route per option with the option name as its only example |
 | **Zero-shot NLI** | the Hugging Face zero-shot classification pipeline with DeBERTa-v3-base MNLI, `multi_label=True` |
@@ -47,13 +48,16 @@ BERT-NLI*. Preprint, Open Science Framework. https://osf.io/74b8k
 ```bash
 pip install -e . laya==0.4.21 semantic-router==1.1.1 transformers torch datasets pandas scikit-learn
 python benchmarks/compare/build_tests.py          # rebuilds tests/*.json; check them against tests/SHA256SUMS
-python benchmarks/compare/run.py zeropoint         # one system at a time; about 5 minutes
+python benchmarks/compare/run.py zeropoint         # ZeroPoint 2.0, one system at a time; about 5 minutes
+python benchmarks/compare/run.py zeropoint_1_1     # with zeropoint==1.1.0 installed instead: the version before 2.0
 python benchmarks/compare/run.py semantic_router   # about 5 minutes
 python benchmarks/compare/run.py laya_none         # about 1.5 hours on 2 CPU cores
 python benchmarks/compare/run.py nli               # about 3 hours
 DECIDER_DEVICE=cuda python benchmarks/compare/run.py strands_none bench2000 tickets_made tickets_far      # GPU
 DECIDER_DEVICE=cuda python benchmarks/compare/run.py clef_flash_none bench2000 tickets_made tickets_far   # GPU
 python benchmarks/compare/report.py                # writes results/summary.json and results/tables.md
+python benchmarks/compare/adapt.py                 # `fit` with 300 tickets, before and after (needs zeropoint[fit])
+python benchmarks/compare/check_overlap_jira.py SAMPLE.jsonl.gz   # no test text is in the Jira issues of 2.0
 ```
 
 `out/` holds what every system decided on every case (gzipped), so `report.py` can check the numbers without

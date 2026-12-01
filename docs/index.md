@@ -28,11 +28,11 @@ zp.decide("Can you move 200 euros from my savings to my checking account?",
 ```
 
 ```text
-transfer  0.77  ███████████████·····
-balance   0.02  ····················
-pay bill  0.01  ····················
-none      0.20  ████················
-→ transfer · 12 ms
+transfer  0.63  █████████████·······
+balance   0.09  ██··················
+pay bill  0.02  ····················
+none      0.27  █████···············
+→ transfer · 14 ms
 ```
 
 ```python
@@ -44,7 +44,7 @@ pay bill  0.00  ····················
 transfer  0.00  ····················
 balance   0.00  ····················
 none      1.00  ████████████████████
-→ none · 12 ms
+→ none · 14 ms
 ```
 
 ## Where to go next

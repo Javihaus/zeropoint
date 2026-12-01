@@ -1,15 +1,14 @@
 {
- "python": "3.13.17",
+ "python": "3.13.18",
  "machine": "x86_64",
  "system": "Linux",
  "threads": 2,
  "cpus": 2,
+ "device": "cpu",
  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
- "zeropoint": "0.2.0",
- "onnxruntime": "1.31.1",
- "numpy": "2.5.4",
- "laya": "0.4.21",
- "semantic-router": "1.1.1",
- "transformers": "5.22.1",
+ "zeropoint_code": "2.0.0",
+ "zeropoint": "2.0.0",
+ "onnxruntime": "1.29.0",
+ "numpy": "2.5.3",
  "torch": "2.15.0+cpu"
 }
