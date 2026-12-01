@@ -64,6 +64,6 @@ mine, report = zp.recalibrate(texts, labels)
 ## An example
 
 On the two support-ticket tests of the [benchmark](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md),
-`fit` with 300 labelled tickets raised the share of right queues from 24% to 36% when the right queue is on the
-list, and from 29% to 46% when the cases without one are unrelated texts. Confident answers on tickets whose own
-queue was missing from the list went from 20% to 0%.
+`fit` with 300 labelled tickets raised the share of right queues from 26% to 38% when the right queue is on the
+list, and from 30% to 46% when the cases without one are unrelated texts. Confident answers on tickets whose own
+queue was missing from the list went from 2% to 0%.

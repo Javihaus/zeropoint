@@ -1,0 +1,43 @@
+{
+ "jira_issues_trained_on": 3000,
+ "bench2000": {
+  "test_rows": 2000,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "snips": {
+  "test_rows": 1000,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "atis": {
+  "test_rows": 351,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "mtop_es": {
+  "test_rows": 852,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "hwu64": {
+  "test_rows": 534,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "clinc_real_indomain": {
+  "test_rows": 1600,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "tickets_made": {
+  "test_rows": 600,
+  "same_text": 0,
+  "shares_8_words": 0
+ },
+ "tickets_far": {
+  "test_rows": 600,
+  "same_text": 0,
+  "shares_8_words": 0
+ }
+}

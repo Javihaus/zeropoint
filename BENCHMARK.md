@@ -1,7 +1,7 @@
 # Benchmark
 
-How ZeroPoint 1.0 compares with other ways of choosing one option from a list for a text, or saying that none
-fits. Every table on this page is written by [report.py](benchmarks/compare/report.py) from the per-case outputs in
+How ZeroPoint 2.0 compares with other ways of choosing one option from a list for a text, or saying that none
+fits, and with ZeroPoint 1.1, the version before it. Every table on this page is written by [report.py](benchmarks/compare/report.py) from the per-case outputs in
 the repository, and every run can be repeated with the scripts in [benchmarks/compare](benchmarks/compare) and
 [benchmarks/llm](benchmarks/llm).
 
@@ -11,7 +11,8 @@ the repository, and every run can be repeated with the scripts in [benchmarks/co
 
 | System | Made by | What it is | Runs on |
 |---|---|---|---|
-| ZeroPoint 1.0 | this repository | energy-based decision model; answers *none* on its own | CPU |
+| ZeroPoint 2.0 | this repository | energy-based decision model; answers *none* on its own | CPU |
+| ZeroPoint 1.1 | this repository, the release before 2.0 | the same model and code as 1.0; 2.0 continues its training | CPU |
 | Strands Decider 2B | AWS | open decision model, `strands-decider` 0.2.0, commit `216d1ccb` | GPU |
 | Clef-flash | Cloudflare | open 9B decision model, commit `fb4417d3` | GPU |
 | Laya | Convai Innovations | decision model, `laya` 0.4.21, its recommended `Router` | CPU or GPU |
@@ -44,7 +45,7 @@ the three tests was seen.
 option, 150 without): 900 cases. Every system except the LLMs reads them a second time with the options in another
 order.
 
-**Machines.** ZeroPoint, Laya, Semantic Router and zero-shot NLI on a 2-core CPU (Intel Xeon at 2.1 GHz), 2
+**Machines.** ZeroPoint 2.0 and 1.1, Laya, Semantic Router and zero-shot NLI on a 2-core CPU (Intel Xeon at 2.1 GHz), 2
 threads, one case at a time. Strands Decider and Clef-flash on an NVIDIA L4 GPU. The LLMs through their APIs, from
 Google Colab, network included. Model and dataset versions are pinned in `run.py` and `build_tests.py`.
 
@@ -53,7 +54,8 @@ Google Colab, network included. Model and dataset versions are pinned in `run.py
 <!-- table:main -->
 | System | Right decision | Answer changes with the order of the options | Right option, when one is right | Silent mistakes | Latency, median | Runs on | Model size |
 |---|---|---|---|---|---|---|---|
-| ZeroPoint 1.0 | 53.6% | 0.0% | 43.8% | 7.8% | 42 ms | 2-core CPU, 2 threads | 89 MB |
+| ZeroPoint 2.0 | 57.6% | 0.0% | 43.8% | 1.3% | 42 ms | 2-core CPU, 2 threads | 89 MB |
+| ZeroPoint 1.1 | 53.6% | 0.0% | 43.8% | 7.8% | 40 ms | 2-core CPU, 2 threads | 89 MB |
 | Strands Decider 2B | 58.6% | 7.3% | 58.4% | 0.0% | 93 ms | NVIDIA L4 | 4.8 GB |
 | Clef-flash | 53.3% | 0.0% | 56.2% | 5.8% | 156 ms | NVIDIA L4 | 19.1 GB |
 | Laya | 49.9% | 13.1% | 55.6% | 4.9% | 593 ms | 2-core CPU, 2 threads | 1.5 GB |
@@ -75,16 +77,22 @@ measure does not apply (Semantic Router gives similarities, not probabilities; a
 
 What the results show:
 
-- **Right decision.** The LLMs and Strands Decider are right most often, 57 to 60%; ZeroPoint and Clef-flash 53%.
+- **Right decision.** The LLMs and Strands Decider are right in 57 to 60% of the cases; ZeroPoint 2.0 in 57.6%, level
+  with all of them (every interval in the table below includes zero). ZeroPoint 1.1 and Clef-flash are at 53%.
 - **Order.** ZeroPoint, Clef-flash and zero-shot NLI never change their answer with the order of the options;
   Strands Decider does in 7% of cases and Laya in 13%.
 - **When one option is right**, Strands Decider, Clef-flash and Laya pick it more often than ZeroPoint, by 12 to 15
-  points. ZeroPoint makes up for part of it by answering *none* more reliably.
-- **Silent mistakes.** Strands Decider and the Claude models make the fewest, 0 to 2%; ZeroPoint 8%; the GPT models
-  23 to 26%.
+  points. ZeroPoint makes up for part of it by answering *none* more reliably. 2.0 picks the right option as often
+  as 1.1 (43.8%).
+- **Silent mistakes.** Strands Decider, the Claude models and ZeroPoint 2.0 make the fewest, 0 to 2%; ZeroPoint 1.1
+  8%; the GPT models 23 to 26%.
+- **What 2.0 gives up.** It states a confidence of 0.9 or more in 33% of its right answers; 1.1 did in 66%. A system
+  that states high confidence less often has fewer chances to make a silent mistake, so the two numbers have to be
+  read together ([below](#silent-mistakes)): the other systems are in the same range (Strands Decider and Laya
+  37%, Clef-flash 47%, the Claude models 58 to 60%).
 - **Where it runs.** ZeroPoint is the only decision model here that runs on a CPU at the speed of a request: 42 ms,
-  with an 89 MB model. On the same CPU, Strands Decider takes 6.8 s and ZeroPoint 18 ms per decision; Clef-flash
-  needs a GPU and weighs 19 GB.
+  with an 89 MB model, the same size and the same speed as 1.1. On the same CPU, Strands Decider takes 6.8 s and
+  ZeroPoint 1.1 18 ms per decision; Clef-flash needs a GPU and weighs 19 GB.
 
 ## Right decision, *none* included
 
@@ -92,28 +100,31 @@ The share of cases in which the system's own answer is right: the right option w
 is not.
 
 <!-- table:right -->
-| System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three | ZeroPoint − system |
+| System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three | ZeroPoint 2.0 − system |
 |---|---|---|---|---|---|
-| ZeroPoint 1.0 | 76.7% | 22.3% | 61.7% | 53.6% |  |
-| Strands Decider 2B | 88.0% | 21.7% | 66.0% | 58.6% | −5.0 (−8.6 to −1.6) |
-| Clef-flash | 85.3% | 19.3% | 55.3% | 53.3% | +0.2 (−3.2 to +3.8) |
-| Laya | 72.3% | 19.3% | 58.0% | 49.9% | +3.7 (+0.1 to +7.3) |
-| Semantic Router | 32.3% | 12.3% | 13.7% | 19.4% | +34.1 (+30.1 to +38.0) |
-| Zero-shot NLI | 34.3% | 15.7% | 12.0% | 20.7% | +32.9 (+28.7 to +36.8) |
-| Claude Haiku 5.5 | 88.7% | 16.0% | 66.3% | 57.0% | −3.4 (−6.8 to −0.1) |
-| Claude Sonnet 5.5 | 93.7% | 17.3% | 67.7% | 59.6% | −6.0 (−9.4 to −2.7) |
-| Claude Opus 5.5 | 92.7% | 18.7% | 69.7% | 60.3% | −6.8 (−10.2 to −3.4) |
-| GPT-6 Luna | 91.3% | 20.3% | 62.3% | 58.0% | −4.4 (−7.9 to −1.1) |
-| GPT-6.1 Terra | 92.7% | 19.0% | 65.0% | 58.9% | −5.3 (−8.7 to −2.0) |
-| GPT-6.1 Sol | 93.0% | 21.0% | 65.7% | 59.9% | −6.3 (−9.7 to −3.0) |
+| ZeroPoint 2.0 | 75.7% | 36.7% | 60.3% | 57.6% |  |
+| ZeroPoint 1.1 | 76.7% | 22.3% | 61.7% | 53.6% | +4.0 (+1.6 to +6.4) |
+| Strands Decider 2B | 88.0% | 21.7% | 66.0% | 58.6% | −1.0 (−4.8 to +2.6) |
+| Clef-flash | 85.3% | 19.3% | 55.3% | 53.3% | +4.2 (+0.2 to +8.0) |
+| Laya | 72.3% | 19.3% | 58.0% | 49.9% | +7.7 (+3.9 to +11.6) |
+| Semantic Router | 32.3% | 12.3% | 13.7% | 19.4% | +38.1 (+34.1 to +42.0) |
+| Zero-shot NLI | 34.3% | 15.7% | 12.0% | 20.7% | +36.9 (+32.9 to +40.9) |
+| Claude Haiku 5.5 | 88.7% | 16.0% | 66.3% | 57.0% | +0.6 (−3.1 to +4.0) |
+| Claude Sonnet 5.5 | 93.7% | 17.3% | 67.7% | 59.6% | −2.0 (−5.9 to +1.6) |
+| Claude Opus 5.5 | 92.7% | 18.7% | 69.7% | 60.3% | −2.8 (−6.6 to +0.9) |
+| GPT-6 Luna | 91.3% | 20.3% | 62.3% | 58.0% | −0.4 (−4.2 to +3.1) |
+| GPT-6.1 Terra | 92.7% | 19.0% | 65.0% | 58.9% | −1.3 (−5.2 to +2.2) |
+| GPT-6.1 Sol | 93.0% | 21.0% | 65.7% | 59.9% | −2.3 (−6.1 to +1.2) |
 <!-- /table -->
 
-*ZeroPoint − system: difference in percentage points on the same cases, with the 95% interval of a paired bootstrap
+*ZeroPoint 2.0 − system: difference in percentage points on the same cases, with the 95% interval of a paired bootstrap
 (2,000 resamples). When the interval does not include zero, the difference is not due to the choice of cases.*
 
-Strands Decider is right 5 points more often than ZeroPoint, and the six LLMs 3 to 7 points more. Clef-flash and
-ZeroPoint are level. Most of the gap is on the 2,000-case test. On support tickets whose own queue is not on the
-list, ZeroPoint is right most often.
+ZeroPoint 2.0 is right 4 points more often than 1.1, and the gain is on support tickets whose own queue is not on
+the list: 36.7% against 22.3%. Strands Decider and the six LLMs are level with 2.0, Clef-flash and Laya are 4 and 8
+points below it. On those tickets 2.0 is right most often, 15 points ahead of the next system. On the 2,000-case
+test, Strands Decider, Clef-flash and the LLMs are 10 to 18 points ahead of it, and on the tickets against unrelated
+texts Strands Decider and the Claude and GPT models are 2 to 9 points ahead of it.
 
 ## Same answer whatever the order of the options
 
@@ -123,7 +134,8 @@ shuffle per case).
 <!-- table:order -->
 | System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three |
 |---|---|---|---|---|
-| ZeroPoint 1.0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| ZeroPoint 2.0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| ZeroPoint 1.1 | 0.0% | 0.0% | 0.0% | 0.0% |
 | Strands Decider 2B | 3.3% | 12.7% | 6.0% | 7.3% |
 | Clef-flash | 0.0% | 0.0% | 0.0% | 0.0% |
 | Laya | 9.3% | 14.7% | 15.3% | 13.1% |
@@ -143,18 +155,20 @@ On the 450 cases with a right option: the right option has the highest score, wh
 answer *none*.
 
 <!-- table:choice -->
-| System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three | ZeroPoint − system |
+| System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three | ZeroPoint 2.0 − system |
 |---|---|---|---|---|---|
-| ZeroPoint 1.0 | 80.0% | 22.7% | 28.7% | 43.8% |  |
-| Strands Decider 2B | 94.7% | 38.7% | 42.0% | 58.4% | −14.7 (−20.2 to −9.3) |
-| Clef-flash | 96.0% | 34.7% | 38.0% | 56.2% | −12.4 (−17.8 to −7.3) |
+| ZeroPoint 2.0 | 79.3% | 23.3% | 28.7% | 43.8% |  |
+| ZeroPoint 1.1 | 80.0% | 22.7% | 28.7% | 43.8% | +0.0 (−3.3 to +3.1) |
+| Strands Decider 2B | 94.7% | 38.7% | 42.0% | 58.4% | −14.7 (−19.8 to −9.6) |
+| Clef-flash | 96.0% | 34.7% | 38.0% | 56.2% | −12.4 (−17.6 to −7.1) |
 | Laya | 84.7% | 38.7% | 43.3% | 55.6% | −11.8 (−16.4 to −6.9) |
-| Semantic Router | 64.7% | 24.7% | 27.3% | 38.9% | +4.9 (+0.2 to +10.0) |
-| Zero-shot NLI | 68.7% | 31.3% | 24.0% | 41.3% | +2.4 (−2.4 to +7.8) |
+| Semantic Router | 64.7% | 24.7% | 27.3% | 38.9% | +4.9 (+0.4 to +9.6) |
+| Zero-shot NLI | 68.7% | 31.3% | 24.0% | 41.3% | +2.4 (−2.7 to +7.8) |
 <!-- /table -->
 
 This is where ZeroPoint is weakest. When the right queue is on the list, Strands Decider, Clef-flash and Laya rank it
-first 12 to 15 points more often. `fit` closes part of the gap on your own labels ([below](#adapting-to-your-labels)).
+first 12 to 15 points more often than 2.0, and the new training did not change it: 43.8% in both versions. `fit`
+closes part of the gap on your own labels ([below](#adapting-to-your-labels)).
 
 ## Silent mistakes
 
@@ -162,22 +176,23 @@ On the 450 cases with no right option: the system picks an option anyway, with a
 are the answers that pass a confidence threshold and are acted on without review.
 
 <!-- table:silent -->
-| System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three | ZeroPoint − system |
+| System | 2,000-case test | Tickets, queue removed | Tickets, unrelated texts | All three | ZeroPoint 2.0 − system |
 |---|---|---|---|---|---|
-| ZeroPoint 1.0 | 4.7% | 18.7% | 0.0% | 7.8% |  |
-| Strands Decider 2B | 0.0% | 0.0% | 0.0% | 0.0% | +7.8 (+5.3 to +10.4) |
-| Clef-flash | 8.0% | 9.3% | 0.0% | 5.8% | +2.0 (−0.9 to +4.9) |
-| Laya | 14.0% | 0.7% | 0.0% | 4.9% | +2.9 (−0.4 to +6.0) |
-| Zero-shot NLI | 20.0% | 38.0% | 8.7% | 22.2% | −14.4 (−18.7 to −10.4) |
-| Claude Haiku 5.5 | 1.3% | 2.0% | 0.0% | 1.1% | +6.7 (+4.2 to +9.3) |
-| Claude Sonnet 5.5 | 0.7% | 4.7% | 0.0% | 1.8% | +6.0 (+3.3 to +8.7) |
-| Claude Opus 5.5 | 2.0% | 0.7% | 0.0% | 0.9% | +6.9 (+4.4 to +9.6) |
-| GPT-6 Luna | 11.3% | 52.7% | 4.0% | 22.7% | −14.9 (−18.9 to −10.9) |
-| GPT-6.1 Terra | 8.7% | 61.3% | 3.3% | 24.4% | −16.7 (−20.7 to −12.4) |
-| GPT-6.1 Sol | 9.3% | 66.0% | 2.7% | 26.0% | −18.2 (−22.4 to −14.2) |
+| ZeroPoint 2.0 | 2.7% | 1.3% | 0.0% | 1.3% |  |
+| ZeroPoint 1.1 | 4.7% | 18.7% | 0.0% | 7.8% | −6.4 (−8.9 to −4.2) |
+| Strands Decider 2B | 0.0% | 0.0% | 0.0% | 0.0% | +1.3 (+0.4 to +2.4) |
+| Clef-flash | 8.0% | 9.3% | 0.0% | 5.8% | −4.4 (−6.7 to −2.2) |
+| Laya | 14.0% | 0.7% | 0.0% | 4.9% | −3.6 (−5.6 to −1.6) |
+| Zero-shot NLI | 20.0% | 38.0% | 8.7% | 22.2% | −20.9 (−24.9 to −17.3) |
+| Claude Haiku 5.5 | 1.3% | 2.0% | 0.0% | 1.1% | +0.2 (−1.3 to +1.6) |
+| Claude Sonnet 5.5 | 0.7% | 4.7% | 0.0% | 1.8% | −0.4 (−2.0 to +1.1) |
+| Claude Opus 5.5 | 2.0% | 0.7% | 0.0% | 0.9% | +0.4 (−0.9 to +1.8) |
+| GPT-6 Luna | 11.3% | 52.7% | 4.0% | 22.7% | −21.3 (−25.3 to −17.3) |
+| GPT-6.1 Terra | 8.7% | 61.3% | 3.3% | 24.4% | −23.1 (−27.3 to −19.1) |
+| GPT-6.1 Sol | 9.3% | 66.0% | 2.7% | 26.0% | −24.7 (−28.9 to −20.7) |
 <!-- /table -->
 
-*For silent mistakes, a negative ZeroPoint − system means ZeroPoint makes fewer. The LLMs' confidence is the one
+*For silent mistakes, a negative ZeroPoint 2.0 − system means ZeroPoint 2.0 makes fewer. The LLMs' confidence is the one
 they state, not a computed probability.*
 
 Systems state high confidence at very different rates, so the same mistakes are also counted at 0.7 and 0.5:
@@ -185,7 +200,8 @@ Systems state high confidence at very different rates, so the same mistakes are 
 <!-- table:thresholds -->
 | System | Picks an option at all | ≥ 0.9 | ≥ 0.7 | ≥ 0.5 | Right answers given with ≥ 0.9 |
 |---|---|---|---|---|---|
-| ZeroPoint 1.0 | 31.8% | 7.8% | 19.1% | 26.0% | 66.0% |
+| ZeroPoint 2.0 | 18.7% | 1.3% | 4.2% | 10.2% | 33.0% |
+| ZeroPoint 1.1 | 31.8% | 7.8% | 19.1% | 26.0% | 66.0% |
 | Strands Decider 2B | 39.3% | 0.0% | 4.2% | 21.1% | 36.8% |
 | Clef-flash | 49.1% | 5.8% | 16.9% | 34.2% | 47.1% |
 | Laya | 54.9% | 4.9% | 11.3% | 23.6% | 36.7% |
@@ -201,10 +217,13 @@ Systems state high confidence at very different rates, so the same mistakes are 
 *Picks an option at all: on the cases with no right option, at any confidence. Last column: the share of the
 system's right answers given with 0.9 or more, which shows how often it states high confidence at all.*
 
-The threshold of 0.9 was fixed before the results were seen. Strands Decider picks an option more often than
-ZeroPoint when none is right, 39% against 32%, but always with less than 0.9: it rarely states high confidence,
-even when it is right. Its silent mistakes stay the fewest at every threshold. The GPT models state 0.9 or more in
-over 90% of their right answers, and 0.7 or more on almost every option they pick when none is right.
+The threshold of 0.9 was fixed before the results were seen. ZeroPoint 2.0 picks an option when none is right in 19%
+of the cases, against 32% for 1.1, and picks one with 0.9 or more in 1.3%, against 7.8%. The price is in the last
+column: it states 0.9 or more in 33% of its right answers, 1.1 in 66%. Strands Decider picks an option more often
+than 2.0 when none is right, 39% against 19%, but always with less than 0.9: it also rarely states high confidence,
+even when it is right (37%). At 0.7, 2.0 and Strands Decider make the same number of silent mistakes, 4.2%, the
+fewest of all systems; at 0.5, 2.0 makes the fewest, 10.2%. The GPT models state 0.9 or more in over 90% of their
+right answers, and 0.7 or more on almost every option they pick when none is right.
 
 ## Latency and size
 
@@ -213,7 +232,8 @@ Time per decision, from the call with the text and the options to the answer.
 <!-- table:latency -->
 | System | Latency, median | Latency, 95th percentile | Runs on | Model size |
 |---|---|---|---|---|
-| ZeroPoint 1.0 | 42 ms | 64 ms | 2-core CPU, 2 threads | 89 MB |
+| ZeroPoint 2.0 | 42 ms | 75 ms | 2-core CPU, 2 threads | 89 MB |
+| ZeroPoint 1.1 | 40 ms | 69 ms | 2-core CPU, 2 threads | 89 MB |
 | Strands Decider 2B | 93 ms | 96 ms | NVIDIA L4 | 4.8 GB |
 | Clef-flash | 156 ms | 196 ms | NVIDIA L4 | 19.1 GB |
 | Laya | 593 ms | 988 ms | 2-core CPU, 2 threads | 1.5 GB |
@@ -229,18 +249,19 @@ Time per decision, from the call with the text and the options to the answer.
 
 *The 900 cases above. LLMs: the API call from Google Colab, network included.*
 
-The GPU times of Strands Decider and Clef-flash are not comparable with the CPU times. To compare them, ZeroPoint and
-Strands Decider were timed on the same 2-core CPU (an Intel Xeon at 2.8 GHz, 2 threads), on the first 118 cases of
+The GPU times of Strands Decider and Clef-flash are not comparable with the CPU times. To compare them, ZeroPoint 1.1
+and Strands Decider were timed on the same 2-core CPU (an Intel Xeon at 2.8 GHz, 2 threads), on the first 118 cases of
 the 2,000-case test's sample, with [cpu_latency.py](benchmarks/compare/cpu_latency.py):
 
 <!-- table:same_cpu -->
 | System | Latency, median | Latency, 95th percentile |
 |---|---|---|
-| ZeroPoint 1.0 | 18 ms | 29 ms |
+| ZeroPoint 1.1 | 18 ms | 29 ms |
 | Strands Decider 2B | 6,770 ms | 10,040 ms |
 <!-- /table -->
 
-*Strands Decider ran in bfloat16: in float32, which its library uses on a CPU, it needs about 9 GB of memory, more
+*ZeroPoint 2.0 was not part of this run. It has the same architecture and file sizes as 1.1 and, on the 900 cases
+above, the same speed (42 ms and 40 ms). Strands Decider ran in bfloat16: in float32, which its library uses on a CPU, it needs about 9 GB of memory, more
 than that machine has; the library's own notes give about half the time in float32, on an Apple M3 Pro. On these
 118 cases its answers on the CPU are the same as on the GPU.*
 
@@ -285,17 +306,21 @@ In right decisions, Strands Decider is level with all six: every interval includ
 
 ## Eight tests: the systems that run on a CPU
 
-ZeroPoint, Laya, Semantic Router and zero-shot NLI on all eight tests, 7,537 cases: the three above and SNIPS, ATIS,
+ZeroPoint 2.0 and 1.1, Laya, Semantic Router and zero-shot NLI on all eight tests, 7,537 cases: the three above and SNIPS, ATIS,
 MTOP (Spanish), HWU64 and CLINC150 (20 options). Mean over the eight tests.
 
 <!-- table:eight -->
 | System | Right decision | Answer changes with the order of the options | Right option, when one is right | Silent mistakes | Latency, median | Model size |
 |---|---|---|---|---|---|---|
-| ZeroPoint 1.0 | 63.6% | 0.0% | 68.5% | 6.9% | 21 ms | 89 MB |
+| ZeroPoint 2.0 | 66.1% | 0.0% | 69.3% | 4.1% | 20 ms | 89 MB |
+| ZeroPoint 1.1 | 63.6% | 0.0% | 68.5% | 6.9% | 22 ms | 89 MB |
 | Laya | 59.8% | 14.9% | 72.2% | 21.4% | 383 ms | 1.5 GB |
 | Semantic Router | 34.6% | 0.2% | 56.8% | – | 9 ms | 91 MB |
 | Zero-shot NLI | 28.6% | 0.0% | 50.6% | 30.2% | 1,316 ms | 369 MB |
 <!-- /table -->
+
+On these eight tests 2.0 is also ahead of 1.1: right in 66.1% of the cases against 63.6%, with 4.1% silent mistakes
+against 6.9%.
 
 *Every case of every test, except zero-shot NLI, which reads the 300-case sample of each test because it runs its
 model once per option. CLINC150's training split is in ZeroPoint's training data, so its test split is in a domain
@@ -303,13 +328,19 @@ ZeroPoint has seen. Per-test values, FPR95 and AUROC: [the full tables](benchmar
 
 ## Adapting to your labels
 
-`fit` with 300 labelled tickets (200 steps; 11.4 minutes on 2 threads of the Colab CPU used for training), measured on the two ticket tests:
+`fit` with 300 labelled tickets and its default settings (200 steps; 5.3 minutes on 2 threads of the CPU of the rest of
+this page), measured on all 600 cases of each of the two ticket tests, with [adapt.py](benchmarks/compare/adapt.py).
+The 300 tickets are not in the tests.
 
 | | Before | After |
 |---|---|---|
-| Right queue, tickets with their queue removed | 24.3% | 36.0% |
-| Confident answers when the queue was removed | 19.7% | 0% |
-| Right queue, tickets against unrelated texts | 28.7% | 46.0% |
+| Right queue, tickets with their queue removed | 26.0% | 38.0% |
+| Confident answers when the queue was removed | 1.7% | 0% |
+| Right queue, tickets against unrelated texts | 30.3% | 45.7% |
+
+*Right queue: on the cases with a right queue, the right queue has the highest score. Confident answers: on the cases
+with no right option, an option is picked with a probability of 0.9 or more. The values before are those of ZeroPoint
+2.0 on all 600 cases, so they differ from the 300-case sample of the tables above.*
 
 ## The same answers on every machine
 
@@ -331,6 +362,14 @@ within 3 millionths.
   *Tickets, unrelated texts* are newsgroup posts.
 - **Default settings.** Every system is used as it comes. A different setup could change its numbers.
 - **Support tickets.** Without adaptation, ZeroPoint picks the right queue in about a quarter of tickets.
+- **Jira in the training of 2.0.** 2.0 was trained on 3,000 issues from The Public Jira Dataset, each with its
+  component as the right option, a task close to the ticket tests. None of the test texts is among those issues
+  (no text is the same and none shares a run of 8 words with one, checked by
+  [check_overlap_jira.py](benchmarks/compare/check_overlap_jira.py)), but the gain of 2.0 on *Tickets, queue
+  removed* may come partly from having seen this kind of task.
+- **Two versions on one table.** The rows of ZeroPoint 1.1 come from running its code again on the machine of the
+  2.0 rows. Its 9,937 decisions on the eight tests are the same as the ones first published for 1.0, case by case
+  (no decision differs, no probability by more than 0.000004), so 1.0 and 1.1 are one model.
 - **Training languages.** ZeroPoint's training texts are English and Spanish; the other 23 languages are read
   through its multilingual encoder and were not tested one by one.
 
@@ -339,9 +378,16 @@ within 3 millionths.
 ```bash
 pip install -e . laya==0.4.21 semantic-router==1.1.1 transformers torch datasets pandas scikit-learn
 python benchmarks/compare/build_tests.py
-python benchmarks/compare/run.py zeropoint      # then laya_none, semantic_router, nli
+python benchmarks/compare/run.py zeropoint      # ZeroPoint 2.0; then laya_none, semantic_router, nli
 python benchmarks/compare/report.py             # writes results/ and the tables of this page
+python benchmarks/compare/adapt.py              # the table of `fit` above; needs pip install ".[fit]"
 ```
+
+ZeroPoint 1.1: in another environment, `pip install zeropoint==1.1.0`, then
+`python benchmarks/compare/run.py zeropoint_1_1`. To check that no test text is among the Jira issues of the training
+of 2.0, download the component sample of
+[The Public Jira Dataset](https://doi.org/10.5281/zenodo.15719919) and run
+`python benchmarks/compare/check_overlap_jira.py SAMPLE.jsonl.gz`.
 
 Strands Decider and Clef-flash, on a GPU (or with [deciders_colab.ipynb](benchmarks/compare/deciders_colab.ipynb),
 on Google Colab):

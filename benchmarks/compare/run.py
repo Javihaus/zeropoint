@@ -4,6 +4,7 @@
 
 Systems
   zeropoint        ZeroPoint, this repository, default settings
+  zeropoint_1_1    the same, run with ZeroPoint 1.1.0 installed (the previous model, kept for comparison)
   laya_none        Laya, its recommended Router, with one more option "None of these" on every case
   semantic_router  Semantic Router, one route per option, the option name as its only utterance
   nli              Hugging Face zero-shot classification, DeBERTa-v3-base MNLI, multi_label=True
@@ -236,6 +237,7 @@ def build_clef_flash(test, items):
 
 SYSTEMS = {
     "zeropoint": (build_zeropoint, False),
+    "zeropoint_1_1": (build_zeropoint, False),      # the same code, run with ZeroPoint 1.1 installed (see README.md)
     "laya_none": (build_laya(True), False),
     "semantic_router": (build_semantic_router, False),
     "nli": (build_nli, True),           # True: the 300-case sample only

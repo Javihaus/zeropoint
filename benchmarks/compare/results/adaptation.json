@@ -1,0 +1,65 @@
+{
+ "examples": 300,
+ "labels": [
+  "Billing and Payments",
+  "Customer Service",
+  "General Inquiry",
+  "Human Resources",
+  "IT Support",
+  "Product Support",
+  "Returns and Exchanges",
+  "Sales and Pre-Sales",
+  "Service Outages and Maintenance",
+  "Technical Support"
+ ],
+ "zeropoint": "zeropoint.model",
+ "before": {
+  "tickets_made": {
+   "right_queue": 0.26,
+   "confident_when_none": 0.016666666666666666,
+   "cases_with_right_queue": 300,
+   "cases_without": 300
+  },
+  "tickets_far": {
+   "right_queue": 0.30333333333333334,
+   "confident_when_none": 0.0,
+   "cases_with_right_queue": 300,
+   "cases_without": 300
+  }
+ },
+ "fit_minutes": 5.292580993970235,
+ "fit_report": {
+  "before": {
+   "lists": 46,
+   "decision_accuracy": 0.2608695652173913,
+   "choice_accuracy": 0.18181818181818182,
+   "false_admission_090": 0.0,
+   "sure_share": 0.021739130434782608,
+   "wrong_when_sure": 0.0,
+   "ece": 0.2897111949399208
+  },
+  "after": {
+   "lists": 46,
+   "decision_accuracy": 0.2608695652173913,
+   "choice_accuracy": 0.3333333333333333,
+   "false_admission_090": 0.0,
+   "sure_share": 0.021739130434782608,
+   "wrong_when_sure": 0.0,
+   "ece": 0.15263260324640185
+  }
+ },
+ "after": {
+  "tickets_made": {
+   "right_queue": 0.38,
+   "confident_when_none": 0.0,
+   "cases_with_right_queue": 300,
+   "cases_without": 300
+  },
+  "tickets_far": {
+   "right_queue": 0.45666666666666667,
+   "confident_when_none": 0.0,
+   "cases_with_right_queue": 300,
+   "cases_without": 300
+  }
+ }
+}
