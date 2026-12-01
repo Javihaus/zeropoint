@@ -26,7 +26,7 @@ MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
 # The manifest of the model shipped with this version. The manifest holds the sha256 of every other file, so this
 # one constant pins every byte of the shipped model.
 MODEL_FILES = ("encoder.onnx", "vocab_int8.npy", "vocab_scale.npy", "head.json", "tokenizer.json")
-SHIPPED_MANIFEST_SHA256 = "a419728cff6281b8e27506167e5f15e4085854667b9af61f754bd3c39238fc1a"
+SHIPPED_MANIFEST_SHA256 = "3117021f5652803928d8ebfe502ddbec53a5cef296b7d1c773c50379e7b68c28"
 
 
 class ModelFilesError(RuntimeError):

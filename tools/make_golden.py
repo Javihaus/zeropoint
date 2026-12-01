@@ -1,6 +1,7 @@
 """Build the golden cases and their exact expected outputs.
 
     python tools/make_golden.py            # writes tests/golden/cases.json and tests/golden/expected.json
+    ZP_KEEP_CASES=1 python tools/make_golden.py   # a new model: keeps cases.json, rewrites expected.json
 
 The 500 cases are ZeroPoint's own written examples (no third-party text): 400 lists of 4 to 20 options from
 the same label set, a third of them with the right option removed ("none" cases), 50 long lists of 21 to 60
@@ -63,16 +64,20 @@ def build_cases(synth_path, pools_path, seed=20261103):
 
 
 def main():
-    src = os.environ.get("ZP_SYNTH", "data/synth.jsonl")
-    pools = os.environ.get("ZP_POOLS", "data/synth_pools.json")
-    cases = build_cases(src, pools)
+    out = os.path.join(ROOT, "tests", "golden")
+    if os.environ.get("ZP_KEEP_CASES") == "1":      # a new model: same 500 cases, new expected outputs
+        with open(os.path.join(out, "cases.json"), encoding="utf-8") as f:
+            cases = json.load(f)
+    else:
+        src = os.environ.get("ZP_SYNTH", "data/synth.jsonl")
+        pools = os.environ.get("ZP_POOLS", "data/synth_pools.json")
+        cases = build_cases(src, pools)
     zp = ZeroPoint(threads=1)
     expected = []
     for c in cases:
         d = zp.decide(c["text"], c["options"])
         expected.append({"choice": d.choice, "p_none": d.p_none.hex(),
                          "p": [d.probabilities[o].hex() for o in c["options"]]})
-    out = os.path.join(ROOT, "tests", "golden")
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "cases.json"), "w", encoding="utf-8") as f:
         json.dump(cases, f, ensure_ascii=False, indent=0)

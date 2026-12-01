@@ -29,4 +29,12 @@ The model was trained on the following datasets, used under their licences:
   CDLA-Sharing 1.0
 - 5,000 examples written for this project
 
+ZeroPoint 2.0 continued the training with tickets from the following dataset, used under its licence:
+
+- The Public Jira Dataset (Lloyd Montgomery, Clara Lüders and Walid Maalej, University of Hamburg, 2025, version 7),
+  CC BY 4.0, https://doi.org/10.5281/zenodo.15719919. The model saw 3,000 of its issues, from the Jira, MongoDB,
+  RedHat, Qt and Apache repositories: the title, the first 250 characters of the description and the component of
+  each issue. The texts were shortened and mixed with the other data; they were not otherwise changed. The list of
+  issues is in training/zp2/jira_keys_2.0.0.txt.
+
 Details are in docs/training-data.md.
