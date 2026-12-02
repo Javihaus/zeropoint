@@ -4,7 +4,7 @@
 
 <br><br>
 
-# ZeroPoint: a CPU-first, deterministic energy-based decision model
+# ZeroPoint: </br> Local, fast routing tool that can say none
 
 
 <br>
@@ -22,14 +22,12 @@
 
 </div>
 
-ZeroPoint is a small energy-based model. It measures how well each option fits the text and compares it with a fixed
-level, zero, that stands for *none of these*. An option that fits no better than zero gets almost no probability,
-so ZeroPoint can answer *none* with confidence.
+ZeroPoint picks the right option from a list, or says that none of them fits. You pay nothing per decision, no data leaves your machine, and a decision takes about 40 ms.
 
 <br>
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-demo.gif" width="100%" alt="A Python file open in VS Code. ZeroPoint reads four support tickets and picks password reset, change address and cancel subscription, and marks the ticket about pizza as to review, each decision in under 12 ms">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-demo.gif" width="90%" alt="A Python file open in VS Code. ZeroPoint reads four support tickets and picks password reset, change address and cancel subscription, and marks the ticket about pizza as to review, each decision in under 12 ms">
 
 </div>
 <br>
@@ -40,30 +38,36 @@ Every case is a text and a list of options. In half of them one option is right;
 right answer is *none*. The cases come from three tests that no model is likely to have seen in training: 900 cases
 in all, 450 of them with no right option. A system that ran on a GPU sits in a grey box.
 
+<br>
+
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/accuracy-chart.png" width="100%" alt="Right decision against time per decision: ZeroPoint 57.6% in 42 ms on a CPU; Strands Decider 58.6% in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 53.3% in 156 ms on a GPU; Jev 57.6% in 149 ms; Claude 57.0 to 60.3% in 0.8 to 2.1 s; GPT-6 and 6.1 58.0 to 59.9% in 1.6 to 2.3 s; Laya 49.9%; Semantic Router 19.4%; zero-shot NLI 20.7%">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/accuracy-chart.png" width="70%" alt="Right decision against time per decision: ZeroPoint 57.6% in 42 ms on a CPU; Strands Decider 58.6% in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 53.3% in 156 ms on a GPU; Jev 57.6% in 149 ms; Claude 57.0 to 60.3% in 0.8 to 2.1 s; GPT-6 and 6.1 58.0 to 59.9% in 1.6 to 2.3 s; Laya 49.9%; Semantic Router 19.4%; zero-shot NLI 20.7%">
 
 </div>
 
-The share of right decisions, *none* included, is about the same for the best systems: 57.6% for ZeroPoint, 58.6% for
+<sub> The share of right decisions, *none* included, is about the same for the best systems: 57.6% for ZeroPoint, 58.6% for
 Strands Decider, 57.0 to 60.3% for Claude, 57.6% for Jev. A random guess, with *none* counted as one more option, is
 right in about 13% of the cases. When one option is right, ZeroPoint finds it less often than Strands Decider
-(43.8% against 58.4%). What separates the systems is the time they take and how they are wrong.
+(43.8% against 58.4%). What separates the systems is the time they take and how they are wrong.<sub>
+
+<br>
 
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/silent-mistakes-chart.png" width="100%" alt="Silent mistakes against time per decision: ZeroPoint 1.3% in 42 ms on a CPU; Claude 0.9 to 1.8% in 0.8 to 2.1 s; Strands Decider 0.0%, in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 5.8% in 156 ms on a GPU; Jev 11.8% in 149 ms; GPT-6 and 6.1 22.7 to 26.0%; zero-shot NLI 22.2%">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/silent-mistakes-chart.png" width="70%" alt="Silent mistakes against time per decision: ZeroPoint 1.3% in 42 ms on a CPU; Claude 0.9 to 1.8% in 0.8 to 2.1 s; Strands Decider 0.0%, in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 5.8% in 156 ms on a GPU; Jev 11.8% in 149 ms; GPT-6 and 6.1 22.7 to 26.0%; zero-shot NLI 22.2%">
 
 </div>
 
-A **silent mistake** is picking an option with at least 90% confidence when none is right. ZeroPoint makes one in 1.3% of
+<sub> A **silent mistake** is picking an option with at least 90% confidence when none is right. ZeroPoint makes one in 1.3% of
 those cases and takes 42 ms on a 2-core CPU. Claude 5.5, through its API, makes them in 0.9 to 1.8% and takes 0.8 to
 2.1 s. Strands Decider 2B makes none, and takes 93 ms on a GPU and 6.8 s on a CPU. Jev makes them in 11.8% and takes
-149 ms. GPT-6 and 6.1 make them in 23 to 26% and take 1.6 to 2.3 s, and zero-shot NLI in 22% and 1.7 s.
+149 ms. GPT-6 and 6.1 make them in 23 to 26% and take 1.6 to 2.3 s, and zero-shot NLI in 22% and 1.7 s. <sub>
 
-Every table, the results per test, the machines and the scripts to repeat each run are in
-[BENCHMARK.md](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md).
+<br>
+
+> [!NOTE]
+> For more details visit [BENCHMARK.md](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md).
 
 <br>
 
@@ -251,9 +255,6 @@ Energies become probabilities with Boltzmann’s rule, the rule physics uses for
 
 <br>
 
-<sub>¹ Y. LeCun, S. Chopra, R. Hadsell, M. Ranzato and F. J. Huang, <a href="https://yann.lecun.com/exdb/publis/pdf/lecun-06.pdf">A Tutorial on Energy-Based Learning</a>, in <i>Predicting Structured Data</i>, MIT Press, 2006.</sub>
-
-<br>
 
 ## Citation
 
@@ -280,15 +281,8 @@ ZeroPoint was trained only on data whose licence allows commercial use:
 | Jira, MongoDB, Red Hat, Qt and Apache issues from The Public Jira Dataset | CC BY 4.0 |
 | 5,000 examples written for this project | Apache 2.0 |
 
-No data with a non-commercial licence was used for training, and none of the test texts above is in the training
-data. Details, with the criteria used to write the 5,000 examples, in
-[docs/training-data.md](https://github.com/Javihaus/zeropoint/blob/main/docs/training-data.md).
-
-The code is Apache 2.0. The model is built on
-[multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT licence); the notices are in
-[NOTICE](https://github.com/Javihaus/zeropoint/blob/main/NOTICE). The visual identity (the sphere and the zero
-point, the colours, the type and the chart style) is defined in
-[DESIGN.md](https://github.com/Javihaus/zeropoint/blob/main/DESIGN.md).
+<sub> Legal: No data with a non-commercial licence was used for training, and none of the test texts above is in the training data. Details, with the criteria used to write the 5,000 examples, in
+[docs/training-data.md](https://github.com/Javihaus/zeropoint/blob/main/docs/training-data.md). ZeroPoint was not distilled from any other model and was not trained on the outputs of any hosted model or API. It is built on [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT licence); the notices are in [NOTICE](https://github.com/Javihaus/zeropoint/blob/main/NOTICE). <sub>
 
 <br>
 
