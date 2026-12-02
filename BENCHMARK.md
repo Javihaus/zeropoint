@@ -417,7 +417,6 @@ python benchmarks/compare/build_tests.py
 python benchmarks/compare/run.py zeropoint      # ZeroPoint 2.0; then laya_none, semantic_router, nli
 python benchmarks/compare/report.py             # writes results/ and the tables of this page
 python benchmarks/compare/charts.py             # the two charts of this page and of the README
-python benchmarks/compare/race_gif.py           # the stopwatch GIF of the README
 python benchmarks/compare/adapt.py              # the table of `fit` above; needs pip install ".[fit]"
 ```
 
