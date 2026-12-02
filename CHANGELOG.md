@@ -10,6 +10,29 @@ version is published.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-01
+
+2.0 has a new model. The code you write does not change, and models saved by 1.x still load, but the same text can
+get a different decision, so this is a new major version.
+
+### Changed
+
+- The shipped model continues the training of 1.1 on 6,000 texts: half of them tickets from
+  [The Public Jira Dataset](https://doi.org/10.5281/zenodo.15719919) (CC BY 4.0), with the component of each ticket
+  as the right option, and half from the datasets of 1.0. It was trained for 300 steps, all layers, seed 0.
+- It is more careful. On the 900 cases of the comparison in BENCHMARK.md it picks an option when none is right
+  in 19% of the cases (1.1: 32%) and picks a wrong option with a confidence of 0.9 or more in 1.3% (1.1: 7.8%). The
+  decision is right in 57.6% of the cases (1.1: 53.6%) and it still picks the right option when there is one as often
+  as before (43.8%). The price is that it states a confidence of 0.9 or more less often: 33% of its right answers
+  (1.1: 66%). Shuffling the options changes none of the 900 decisions.
+- The size, the speed, the API and the file format are the same (`FORMAT` stays 1).
+
+### Added
+
+- `training/zp2/`: the notebook, the scripts and the list of Jira issues of this training.
+- `ZP_KEEP_CASES=1 python tools/make_golden.py` rewrites the expected outputs of the golden tests for a new model and
+  keeps their 500 cases.
+
 ## [1.1.0] - 2026-11-06
 
 ### Added
@@ -133,7 +156,8 @@ First release.
 - Benchmark against similarity with the same encoder and against Laya, with the scripts to rebuild it.
 - Documentation site at <https://javihaus.github.io/zeropoint/>.
 
-[Unreleased]: https://github.com/Javihaus/zeropoint/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Javihaus/zeropoint/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Javihaus/zeropoint/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Javihaus/zeropoint/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Javihaus/zeropoint/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/Javihaus/zeropoint/compare/v0.1.0...v0.2.0

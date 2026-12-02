@@ -1,6 +1,6 @@
 # What ZeroPoint was trained on
 
-ZeroPoint 1.0 was trained only on data whose licence allows commercial use. No test text used in
+ZeroPoint was trained only on data whose licence allows commercial use. No test text used in
 [benchmarks/compare](https://github.com/Javihaus/zeropoint/tree/main/benchmarks/compare) is in it: any test text
 that also appears in the training data was removed from the tests (the counts are in
 `benchmarks/compare/tests/overlap_report.json`).
@@ -71,8 +71,37 @@ of the same kind with similar words, none a copy) were rewritten with another si
 that, the highest similarity is 0.919 and the median 0.871; two unrelated sentences on the same topic score about
 0.85 with this encoder. Repeated texts were removed after normalising case, accents and punctuation.
 
+## ZeroPoint 2.0: continued training on Jira components
+
+ZeroPoint 2.0 starts from the weights of 1.1 and trains all layers for 300 more steps on 6,000 texts. Half of them
+are tickets from [The Public Jira Dataset](https://doi.org/10.5281/zenodo.15719919) (Montgomery, Lüders and Maalej,
+2025, CC BY 4.0), where each ticket has the name of the component it was assigned to. The other half come from the
+public datasets of the table above, about 375 texts from each of the eight (CLINC150, Banking77, MASSIVE in English
+and in Spanish, and the four Bitext sets). The 5,000 written examples are not part of this step.
+
+| Part | Texts | What it teaches |
+|---|---|---|
+| Jira tickets (MongoDB 825, Qt 766, Jira 728, RedHat 479, Apache 202) | 3,000 | choosing among the components of a real project, where several of them could fit; 297 different components |
+| Public datasets of 1.0 | 3,000 | keeping the behaviour of 1.0 on intents, so that the model does not forget it |
+
+The title of each ticket and the first 250 characters of its description make the text; the component is the right
+option. The options of a list are other components of the same project, with the ones that share a prefix with the
+right one first ("Build tools: qmake" next to "Build tools: qdoc"), 4 to 20 options per list. In 30% of the
+lists the right option is removed and the right answer is *none*. The list of the 3,000 issues is in
+[`training/zp2/jira_keys_2.0.0.txt`](https://github.com/Javihaus/zeropoint/blob/main/training/zp2/jira_keys_2.0.0.txt),
+so the same training set can be built from the public dataset.
+
+Two things were left out on purpose. The tickets of the benchmark tests (`tickets_made`, `tickets_far`) are never
+in the training data: they come from another dataset. And tickets alone did not work: in a first test the model
+almost stopped saying it was sure, so the other half of the data stays.
+
+Training on real queues made the model more careful: it picks a wrong option with high confidence much less often,
+and it also states high confidence less often when it is right. The numbers are in
+[BENCHMARK.md](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md).
+
 ## References
 
 - Larson, S., et al. (2019). An evaluation dataset for intent classification and out-of-scope prediction. *EMNLP-IJCNLP 2019*.
 - Casanueva, I., Temčinas, T., Gerz, D., Henderson, M., & Vulić, I. (2020). Efficient intent detection with dual sentence encoders. *Proceedings of the 2nd Workshop on NLP for Conversational AI*.
 - FitzGerald, J., et al. (2023). MASSIVE: A 1M-example multilingual natural language understanding dataset with 51 typologically-diverse languages. *ACL 2023*.
+- Montgomery, L., Lüders, C., & Maalej, W. (2025). The Public Jira Dataset (version 7). Zenodo. https://doi.org/10.5281/zenodo.15719919

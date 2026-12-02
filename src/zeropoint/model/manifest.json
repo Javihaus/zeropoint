@@ -49,16 +49,25 @@
   "pad": 1,
   "unk": 3
  },
- "source_checkpoint_sha256": "fb0998fc59d7cba2fe4c956fb284614c6dfc40d4e19917c9b38332e4bd694ac2",
+ "source_checkpoint_sha256": "7012e2f26747c0e9db1d9153e6a34fe559251f2f21f0c2ddbbd079e9e238cc52",
  "files": {
-  "encoder.onnx": "30fc6230832c62e90f35627a49db9bbbdaf773c60ed6c29ee9f3d45b44301956",
+  "encoder.onnx": "ec6cb155e0fad889953ec37f3b1848234a891ca94378ab201526fbee47f6b812",
   "vocab_int8.npy": "4fb29c04e66af667d27a82c514b7ee12cce803d1fc05fcd51abac36c145997ee",
   "vocab_scale.npy": "50977162bc7ca57ce8d43758c3f487ac73d2515290c8dabe3ddc83ad3aafb2f7",
-  "head.json": "383e1a58581dbb89c1309b9949d94d455eeda5bcb72984e005241af7cca62261",
+  "head.json": "9da883734932fed03a33d5d42fca9aa0c9788c145f8c67777e343e0fde398f79",
   "tokenizer.json": "ba8534cd34aa0e688ac831edb1699b8bccdeb34fc82f5d75f5bea30593dfdb8d"
  },
  "exported_with": {
   "torch": "2.15.0+cu132",
   "onnx": "1.23.2"
+ },
+ "training": {
+  "continued_from": "zeropoint 1.1.0 (source_checkpoint_sha256 fb0998fc59d7)",
+  "examples": 6000,
+  "steps": 300,
+  "frozen_layers": 0,
+  "seed": 0,
+  "data": "3000 component-routing tickets from The Public Jira Dataset (CC BY 4.0) and 3000 examples from the datasets listed in NOTICE",
+  "list_building": "each ticket gets 4 to 20 options, sibling components first, and 30% of the lists have the right option removed"
  }
 }

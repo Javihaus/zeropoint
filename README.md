@@ -1,16 +1,11 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-header.png" width="100%" alt="ZeroPoint: four spheres above a floor; three float at different heights, the fourth almost touches the ground">
+<img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="20%">
 
-<br>
+<br><br>
 
-# ZeroPoint: a CPU-first, energy-based decision model
+# ZeroPoint: a CPU-first, deterministic energy-based decision model
 
-**Picks the option that fits,**
-
-**or says none does,**
-
-**without being told that none is an option**
 
 <br>
 
@@ -32,6 +27,12 @@ level, zero, that stands for *none of these*. An option that fits no better than
 so ZeroPoint can answer *none* with confidence.
 
 <br>
+<div align="center">
+
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-header.png" width="100%" alt="ZeroPoint: four spheres above a floor; three float at different heights, the fourth almost touches the ground">
+
+</div>
+<br>
 
 <p><b>How to read the numbers.</b> Half of the cases have no right option. A random guess, with
 <i>none</i> counted as one more option, gets about 13% right. Always answering <i>none</i> gets
@@ -42,11 +43,11 @@ so ZeroPoint can answer *none* with confidence.
 <tr><th></th><th><img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="44" alt=""><br>ZeroPoint</th><th>Strands Decider 2B ¹</th><th>Clef-flash ²</th><th>Semantic Router</th><th>Zero-shot NLI</th></tr>
 </thead>
 <tbody>
-<tr><td><b>Accuracy</b>: right answer, <i>none</i> included</td><td>53.6%</td><td><b>58.6%</b></td><td>53.3%</td><td>19.4%</td><td>20.7%</td></tr>
+<tr><td><b>Accuracy</b>: right answer, <i>none</i> included</td><td>57.6%</td><td><b>58.6%</b></td><td>53.3%</td><td>19.4%</td><td>20.7%</td></tr>
 <tr><td><b>Same answer whatever the order</b>: decisions that change when the same options are listed in another order. Lower is better</td><td><b>0%</b></td><td>7.3%</td><td>0%</td><td>0.6%</td><td><b>0%</b></td></tr>
 <tr><td><b>Accuracy</b> when one option is right</td><td>43.8%</td><td><b>58.4%</b></td><td>56.2%</td><td>38.9%</td><td>41.3%</td></tr>
-<tr><td><b>Silent mistakes</b>: no option fits, yet it answers with ≥ 90% confidence. Lower is better</td><td>7.8%</td><td><b>0.0%</b></td><td>5.8%</td><td>– ³</td><td>22.2%</td></tr>
-<tr><td><b>Confident when right</b>: right answers stated with ≥ 90% confidence. Higher is better, and it is what makes the row above comparable: a model that never states 90% cannot make a silent mistake</td><td><b>66%</b></td><td>37%</td><td>47%</td><td>– ³</td><td>57%</td></tr>
+<tr><td><b>Silent mistakes</b>: no option fits, yet it answers with ≥ 90% confidence. Lower is better</td><td>1.3%</td><td><b>0.0%</b></td><td>5.8%</td><td>– ³</td><td>22.2%</td></tr>
+<tr><td><b>Confident when right</b>: right answers stated with ≥ 90% confidence. Higher is better, and it is what makes the row above comparable: a model that never states 90% cannot make a silent mistake</td><td>33%</td><td>37%</td><td>47%</td><td>– ³</td><td><b>57%</b></td></tr>
 <tr><td><b>Latency</b>, median on a CPU (on a GPU)</td><td><b>42 ms</b></td><td>6,770 ms (93 ms)⁴</td><td>+ 20,000 ms (156 ms)⁵</td><td><b>17 ms</b></td><td>1,697 ms</td></tr>
 <tr><td><b>Model size</b></td><td><b>89 MB</b></td><td>4.8 GB</td><td>19 GB</td><td>91 MB</td><td>369 MB</td></tr>
 <tr><td><b>Runs on</b></td><td><b>CPU</b></td><td>GPU</td><td>GPU</td><td>CPU</td><td>CPU or GPU</td></tr>
@@ -59,7 +60,7 @@ and zero-shot NLI on a 2-core CPU with 2 threads, one case at a time. Semantic R
 encoder; zero-shot NLI with DeBERTa-v3-base. ¹ AWS, Apache 2.0, and ² Cloudflare, Apache 2.0, each with "None of
 these" added to every list as one more option, so that it can answer <i>none</i>. ³ Semantic Router gives
 similarities, not probabilities. ⁴ On a CPU: measured on another 2-core CPU, on 118 cases of the 2,000-case test,
-where ZeroPoint takes 18 ms. On a GPU: an NVIDIA L4, on the 900 cases. ⁵ On a CPU: not measured, because
+where ZeroPoint 1.1 takes 18 ms; 2.0 has the same size and structure as 1.1 and takes the same time on the 900 cases. On a GPU: an NVIDIA L4, on the 900 cases. ⁵ On a CPU: not measured, because
 Clef-flash needs about 19 GB of memory; a lower bound estimated from its size, 4.5 times that of Strands Decider.
 On a GPU: an NVIDIA L4, on the 900 cases. Per-test results, other confidence thresholds and the scripts to run it
 all again: <a href="https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md">BENCHMARK.md</a>.</sub>
@@ -67,7 +68,7 @@ all again: <a href="https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md
 <br>
 
 > [!IMPORTANT]
-> Hosted LLMs, through an API, are right in 57–60% of these cases, a few points more than ZeroPoint, and take 18 to
+> Hosted LLMs, through an API, are right in 57–60% of these cases, about as often as ZeroPoint, and take 18 to
 > 55 times longer.
 > See the details [here](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md#the-hosted-llms).
 
@@ -84,7 +85,7 @@ all again: <a href="https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md
 </tr>
 <tr>
 <td valign="top"><h3>89 MB, no GPU</h3><sub>The model ships inside the package: nothing is downloaded at run time. Strands Decider needs 4.8 GB and a GPU; Clef-flash 19 GB.</sub></td>
-<td valign="top"><h3>42 ms on a CPU</h3><sub>Median on the tests above, on 2 CPU cores. On another 2-core CPU, ZeroPoint takes 18 ms per decision and Strands Decider 6.8 s.</sub></td>
+<td valign="top"><h3>42 ms on a CPU</h3><sub>Median on the tests above, on 2 CPU cores. On another 2-core CPU, ZeroPoint 1.1, which has the same size and speed as 2.0, takes 18 ms per decision and Strands Decider 6.8 s.</sub></td>
 <td valign="top"><h3>Same input, same answer</h3><sub>The order of the options never changes the decision; Strands Decider's changes in 7% of cases, and in 13% of support tickets whose own queue is not on the list. Same decisions on Linux, macOS and Windows, tested on every change.</sub></td>
 <td valign="top"><h3>25 languages</h3><sub>EU languages in the Latin script, plus Catalan, Basque and Galician.</sub></td>
 </tr>
@@ -120,11 +121,11 @@ zp.decide("Can you move 200 euros from my savings to my checking account?",
 3. Output.
 
 ```ruby
-transfer  0.77  ███████████████·····
-balance   0.02  ····················
-pay bill  0.01  ····················
-none      0.20  ████················
-→ transfer · 12 ms
+transfer  0.63  █████████████·······
+balance   0.09  ██··················
+pay bill  0.02  ····················
+none      0.27  █████···············
+→ transfer · 14 ms
 ```
 
 <br>
@@ -142,7 +143,7 @@ pay bill  0.00  ····················
 transfer  0.00  ····················
 balance   0.00  ····················
 none      1.00  ████████████████████
-→ none · 12 ms
+→ none · 14 ms
 ```
 
 <br>
@@ -155,11 +156,11 @@ zp.decide("Me han cobrado dos veces la suscripción de marzo, ¿podéis devolver
 ```
 
 ```ruby
-facturación       0.76  ███████████████·····
+facturación       0.67  █████████████·······
 soporte técnico   0.00  ····················
 recursos humanos  0.00  ····················
-none              0.24  █████···············
-→ facturación · 16 ms
+none              0.33  ███████·············
+→ facturación · 22 ms
 ```
 
 <br>
@@ -173,7 +174,7 @@ to human review.
 ```python
 d = zp.decide(text, ["transfer", "balance", "pay bill"])
 
-if d.choice is None or d.confidence < 0.8:
+if d.choice is None or d.confidence < 0.5:
     send_to_person(text)        # no option fits, or ZeroPoint is not sure enough
 else:
     route(text, d.choice)       # e.g. "transfer"
@@ -230,7 +231,7 @@ print(report["before"], report["after"])
 
 > [!NOTE]
 > `fit` keeps 20% of your examples apart and reports how the model does on them before and after. Same data, same
-seed and same number of threads give the same model, bit for bit. On the support-ticket tests above, 300 labelled tickets raised the share of right queues from 24% to 36% when the queue is on the list, and from 29% to 46% against unrelated texts. Confident answers when the ticket's own queue is missing went from 20% to 0%. A fit is 200 steps and takes about 4 to 12
+seed and same number of threads give the same model, bit for bit. On the support-ticket tests above, 300 labelled tickets raised the share of right queues from 26% to 38% when the queue is on the list, and from 30% to 46% against unrelated texts. Confident answers when the ticket's own queue is missing went from 2% to 0%. A fit is 200 steps and takes about 4 to 12
 minutes on 2 CPU threads, depending on the CPU.
 
 > [!WARNING]
@@ -283,6 +284,7 @@ ZeroPoint was trained only on data whose licence allows commercial use:
 | CLINC150 | CC BY 3.0 |
 | Banking77, MASSIVE (English and Spanish) | CC BY 4.0 |
 | Bitext customer support, banking, insurance and telco | CDLA-Sharing 1.0 |
+| Jira, MongoDB, Red Hat, Qt and Apache issues from The Public Jira Dataset | CC BY 4.0 |
 | 5,000 examples written for this project | Apache 2.0 |
 
 No data with a non-commercial licence was used for training, and none of the test texts above is in the training
