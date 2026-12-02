@@ -20,8 +20,9 @@ the repository, and every run can be repeated with the scripts in [benchmarks/co
 | Zero-shot NLI | Hugging Face pipeline | DeBERTa-v3-base MNLI, `multi_label=True` | CPU or GPU |
 | Claude Haiku, Sonnet and Opus 5.5 | Anthropic | hosted LLMs, through their API | API |
 | GPT-6 Luna, GPT-6.1 Terra and Sol | OpenAI | hosted LLMs, through their API | API |
+| Jev | TypeSafe AI | hosted decision API, `jev-1.14.0`, one `Choice` question per case | API |
 
-**"None of these".** Strands Decider, Clef-flash, Laya and the LLMs have no *none* answer of their own. Every list
+**"None of these".** Strands Decider, Clef-flash, Laya, Jev and the LLMs have no *none* answer of their own. Every list
 they read has one more option, "None of these", so that they can answer *none*. ZeroPoint reads the list as it is.
 Semantic Router and zero-shot NLI, used as they come, always pick one of the options.
 
@@ -42,11 +43,11 @@ a CPU, in [the last section](#eight-tests-the-systems-that-run-on-a-cpu). This c
 the three tests was seen.
 
 **Cases.** On each of the three tests every system reads the same fixed sample of 300 cases (150 with a right
-option, 150 without): 900 cases. Every system except the LLMs reads them a second time with the options in another
+option, 150 without): 900 cases. Every system except the LLMs and Jev reads them a second time with the options in another
 order.
 
 **Machines.** ZeroPoint 2.0 and 1.1, Laya, Semantic Router and zero-shot NLI on a 2-core CPU (Intel Xeon at 2.1 GHz), 2
-threads, one case at a time. Strands Decider and Clef-flash on an NVIDIA L4 GPU. The LLMs through their APIs, from
+threads, one case at a time. Strands Decider and Clef-flash on an NVIDIA L4 GPU. The LLMs and Jev through their APIs, from
 Google Colab, network included. Model and dataset versions are pinned in `run.py` and `build_tests.py`.
 
 ## All systems, on the three tests
@@ -67,17 +68,19 @@ Google Colab, network included. Model and dataset versions are pinned in `run.py
 | GPT-6 Luna | 58.0% | not measured | – | 22.7% | 1,590 ms | API, from Google Colab | – |
 | GPT-6.1 Terra | 58.9% | not measured | – | 24.4% | 2,010 ms | API, from Google Colab | – |
 | GPT-6.1 Sol | 59.9% | not measured | – | 26.0% | 2,329 ms | API, from Google Colab | – |
+| Jev 1.14.0 | 57.6% | not measured | – | 11.8% | 149 ms | API, from Google Colab | – |
 <!-- /table -->
 
 *Right decision: the system's own answer is right, none included. Answer changes with the order of the options:
 share of decisions that change when the same options are listed in another order. Right option, when one is right:
 the right option has the highest score, on the 450 cases with one. Silent mistakes: on the 450 cases with no right
-option, an option picked with a probability of 0.9 or more (for the LLMs, the confidence they state). A dash: the
+option, an option picked with a probability of 0.9 or more (for the LLMs, the confidence they state; for Jev, the
+probability it returns). A dash: the
 measure does not apply (Semantic Router gives similarities, not probabilities; an LLM returns a single answer).*
 
 What the results show:
 
-- **Right decision.** The LLMs and Strands Decider are right in 57 to 60% of the cases; ZeroPoint 2.0 in 57.6%, level
+- **Right decision.** The LLMs, Jev and Strands Decider are right in 57 to 60% of the cases; ZeroPoint 2.0 in 57.6%, level
   with all of them (every interval in the table below includes zero). ZeroPoint 1.1 and Clef-flash are at 53%.
 - **Order.** ZeroPoint, Clef-flash and zero-shot NLI never change their answer with the order of the options;
   Strands Decider does in 7% of cases and Laya in 13%.
@@ -85,7 +88,7 @@ What the results show:
   points. ZeroPoint makes up for part of it by answering *none* more reliably. 2.0 picks the right option as often
   as 1.1 (43.8%).
 - **Silent mistakes.** Strands Decider, the Claude models and ZeroPoint 2.0 make the fewest, 0 to 2%; ZeroPoint 1.1
-  8%; the GPT models 23 to 26%.
+  8%; Jev 12%; the GPT models 23 to 26%.
 - **What 2.0 gives up.** It states a confidence of 0.9 or more in 33% of its right answers; 1.1 did in 66%. A system
   that states high confidence less often has fewer chances to make a silent mistake, so the two numbers have to be
   read together ([below](#silent-mistakes)): the other systems are in the same range (Strands Decider and Laya
@@ -115,16 +118,17 @@ is not.
 | GPT-6 Luna | 91.3% | 20.3% | 62.3% | 58.0% | −0.4 (−4.2 to +3.1) |
 | GPT-6.1 Terra | 92.7% | 19.0% | 65.0% | 58.9% | −1.3 (−5.2 to +2.2) |
 | GPT-6.1 Sol | 93.0% | 21.0% | 65.7% | 59.9% | −2.3 (−6.1 to +1.2) |
+| Jev 1.14.0 | 90.7% | 17.3% | 64.7% | 57.6% | +0.0 (−3.6 to +3.4) |
 <!-- /table -->
 
 *ZeroPoint 2.0 − system: difference in percentage points on the same cases, with the 95% interval of a paired bootstrap
 (2,000 resamples). When the interval does not include zero, the difference is not due to the choice of cases.*
 
 ZeroPoint 2.0 is right 4 points more often than 1.1, and the gain is on support tickets whose own queue is not on
-the list: 36.7% against 22.3%. Strands Decider and the six LLMs are level with 2.0, Clef-flash and Laya are 4 and 8
+the list: 36.7% against 22.3%. Strands Decider, Jev and the six LLMs are level with 2.0, Clef-flash and Laya are 4 and 8
 points below it. On those tickets 2.0 is right most often, 15 points ahead of the next system. On the 2,000-case
-test, Strands Decider, Clef-flash and the LLMs are 10 to 18 points ahead of it, and on the tickets against unrelated
-texts Strands Decider and the Claude and GPT models are 2 to 9 points ahead of it.
+test, Strands Decider, Clef-flash, Jev and the LLMs are 10 to 18 points ahead of it, and on the tickets against unrelated
+texts Strands Decider, Jev and the Claude and GPT models are 2 to 9 points ahead of it.
 
 ## Same answer whatever the order of the options
 
@@ -147,7 +151,7 @@ ZeroPoint gives every option the same positions and reads the options in an orde
 order they are given in cannot matter. Clef-flash sorts the options by name before reading them. Zero-shot NLI
 scores each option on its own; Semantic Router's rare changes come from ties. Strands Decider and Laya read the
 options in the order given, and their answer depends on it most on support tickets whose own queue is missing. The
-LLMs were not run a second time.
+LLMs and Jev were not run a second time.
 
 ## Right option, when one is right
 
@@ -190,10 +194,11 @@ are the answers that pass a confidence threshold and are acted on without review
 | GPT-6 Luna | 11.3% | 52.7% | 4.0% | 22.7% | −21.3 (−25.3 to −17.3) |
 | GPT-6.1 Terra | 8.7% | 61.3% | 3.3% | 24.4% | −23.1 (−27.3 to −19.1) |
 | GPT-6.1 Sol | 9.3% | 66.0% | 2.7% | 26.0% | −24.7 (−28.9 to −20.7) |
+| Jev 1.14.0 | 7.3% | 28.0% | 0.0% | 11.8% | −10.4 (−13.6 to −7.3) |
 <!-- /table -->
 
 *For silent mistakes, a negative ZeroPoint 2.0 − system means ZeroPoint 2.0 makes fewer. The LLMs' confidence is the one
-they state, not a computed probability.*
+they state, not a computed probability. Jev returns a probability for every option, and it is used as it comes.*
 
 Systems state high confidence at very different rates, so the same mistakes are also counted at 0.7 and 0.5:
 
@@ -212,6 +217,7 @@ Systems state high confidence at very different rates, so the same mistakes are 
 | GPT-6 Luna | 39.6% | 22.7% | 38.2% | 39.6% | 93.3% |
 | GPT-6.1 Terra | 38.2% | 24.4% | 37.8% | 38.2% | 92.3% |
 | GPT-6.1 Sol | 36.7% | 26.0% | 36.7% | 36.7% | 92.8% |
+| Jev 1.14.0 | 37.3% | 11.8% | 24.7% | 34.2% | 76.3% |
 <!-- /table -->
 
 *Picks an option at all: on the cases with no right option, at any confidence. Last column: the share of the
@@ -223,7 +229,9 @@ column: it states 0.9 or more in 33% of its right answers, 1.1 in 66%. Strands D
 than 2.0 when none is right, 39% against 19%, but always with less than 0.9: it also rarely states high confidence,
 even when it is right (37%). At 0.7, 2.0 and Strands Decider make the same number of silent mistakes, 4.2%, the
 fewest of all systems; at 0.5, 2.0 makes the fewest, 10.2%. The GPT models state 0.9 or more in over 90% of their
-right answers, and 0.7 or more on almost every option they pick when none is right.
+right answers, and 0.7 or more on almost every option they pick when none is right. Jev picks an option when none is right
+in 37% of the cases, as often as the LLMs; it gives it 0.9 or more in 11.8% (24.7% at 0.7, 34.2% at 0.5), mostly on
+*Tickets, queue removed* (28.0%), and gives 0.9 or more in 76% of its right answers.
 
 ## Latency and size
 
@@ -245,6 +253,7 @@ Time per decision, from the call with the text and the options to the answer.
 | GPT-6 Luna | 1,590 ms | 3,801 ms | API, from Google Colab | – |
 | GPT-6.1 Terra | 2,010 ms | 3,149 ms | API, from Google Colab | – |
 | GPT-6.1 Sol | 2,329 ms | 3,753 ms | API, from Google Colab | – |
+| Jev 1.14.0 | 149 ms | 190 ms | API, from Google Colab | – |
 <!-- /table -->
 
 *The 900 cases above. LLMs: the API call from Google Colab, network included.*
@@ -281,10 +290,17 @@ call per case. An answer outside the list counts as *none*.
 | GPT-6 Luna | strict JSON schema (temperature not recorded) | 0 of 900 | 256 / 59 |
 | GPT-6.1 Terra | strict JSON schema (temperature not recorded) | 0 of 900 | 256 / 75 |
 | GPT-6.1 Sol | strict JSON schema (temperature not recorded) | 0 of 900 | 256 / 38 |
+| Jev 1.14.0 | one Choice question; probabilities returned by the API | 0 of 900 | 509 / 95 |
 <!-- /table -->
 
 Claude Sonnet 5.5 and Opus 5.5 rejected a forced tool call, so they were offered the tool without forcing it. No
 Claude model accepted temperature 0. For the GPT models, whether temperature 0 was accepted was not recorded.
+
+Jev (TypeSafe AI) is asked in its own way, in [run_jev.py](benchmarks/llm/run_jev.py): the text goes in `state`, with the
+same label and the same question as the LLMs get, and one `Choice` question has one criterion per option (the option
+itself as its description) plus "none of these". It returns a probability for every option, and those are the
+probabilities in the tables, not a confidence it states about itself. The model name `jev-latest` resolved to
+`jev-1.14.0` when it was run, on 2 December 2026. One case per call, no examples.
 
 Strands Decider, a 2B model, against each LLM on the same cases:
 
@@ -297,12 +313,13 @@ Strands Decider, a 2B model, against each LLM on the same cases:
 | GPT-6 Luna | +0.6 (−1.6 to +2.6) | −22.7 (−26.2 to −18.9) | −34.0 (−38.4 to −29.6) | −18.4 (−22.7 to −14.4) |
 | GPT-6.1 Terra | −0.3 (−2.4 to +1.8) | −24.4 (−28.4 to −20.7) | −33.6 (−38.2 to −28.9) | −17.1 (−21.3 to −13.1) |
 | GPT-6.1 Sol | −1.3 (−3.4 to +0.7) | −26.0 (−30.0 to −22.0) | −32.4 (−37.1 to −27.8) | −15.6 (−19.8 to −11.8) |
+| Jev 1.14.0 | +1.0 (−1.1 to +3.2) | −11.8 (−14.7 to −8.9) | −20.4 (−24.2 to −16.4) | −13.1 (−16.9 to −9.3) |
 <!-- /table -->
 
 *Percentage points, with the 95% interval of a paired bootstrap; for silent mistakes, negative means Strands
 Decider makes fewer.*
 
-In right decisions, Strands Decider is level with all six: every interval includes zero.
+In right decisions, Strands Decider is level with all six LLMs and with Jev: every interval includes zero.
 
 ## Eight tests: the systems that run on a CPU
 
@@ -355,9 +372,12 @@ within 3 millionths.
   LLMs lead ZeroPoint most.
 - **Different machines.** CPU, GPU and API times are not comparable with each other; the same-CPU comparison covers
   118 cases.
-- **"None of these" is a text option** for Strands Decider, Clef-flash, Laya and the LLMs. Other wording, or a
+- **"None of these" is a text option** for Strands Decider, Clef-flash, Laya, Jev and the LLMs. Other wording, or a
   different number of options, could change how often they choose it; this was not measured.
 - **Stated confidence is not a probability.** For the LLMs, the 0.9 threshold applies to the confidence they write.
+  Jev returns probabilities, and the threshold applies to those.
+- **Jev was asked once.** With the wording of `run_jev.py`. Another question text, or longer descriptions of the options,
+  could change its answers; this was not measured.
 - **Training data.** Strands Decider's training data includes 20 Newsgroups; some cases with no right option in
   *Tickets, unrelated texts* are newsgroup posts.
 - **Default settings.** Every system is used as it comes. A different setup could change its numbers.
@@ -405,6 +425,13 @@ The hosted LLMs, with your own API keys (or with [llm_compare.ipynb](benchmarks/
 pip install anthropic openai
 python benchmarks/llm/run_llm.py anthropic claude-haiku-5-5     # the three tests, 900 calls
 python benchmarks/llm/run_llm.py openai gpt-6-luna
+```
+
+Jev, with your own key and the TypeSafe SDK (or with [jev_compare.ipynb](benchmarks/llm/jev_compare.ipynb)):
+
+```bash
+export TYPESAFE_API_KEY=...
+python benchmarks/llm/run_jev.py                # the three tests, 900 calls
 ```
 
 Details in [benchmarks/compare/README.md](benchmarks/compare/README.md) and [benchmarks/llm/README.md](benchmarks/llm/README.md).

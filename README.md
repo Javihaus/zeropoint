@@ -69,7 +69,8 @@ all again: <a href="https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md
 
 > [!IMPORTANT]
 > Hosted LLMs, through an API, are right in 57–60% of these cases, about as often as ZeroPoint, and take 18 to
-> 55 times longer.
+> 55 times longer. Jev, a hosted decision API, is right in 57.6% and takes 3.5 times longer, and picks a wrong option
+> with a probability of 0.9 or more in 11.8% of the cases with no right option, against 1.3% for ZeroPoint.
 > See the details [here](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md#the-hosted-llms).
 
 <br>

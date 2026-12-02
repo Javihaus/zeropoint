@@ -478,9 +478,12 @@ def blocks(summary):
     rows = head(["LLM", "How it was asked", "Answers outside the list", "Tokens per decision (in / out)"])
     for s in [x for x in systems if x.startswith("llm_")]:
         m = r(s).get("mode") or {}
-        how = (("forced tool call" if m.get("tool_choice") == "forced" else "tool offered, not forced")
-               + (", temperature 0" if m.get("temperature_0") else ", default temperature")) if m \
-            else "strict JSON schema (temperature not recorded)"
+        if m.get("question_type") == "Choice":          # Jev: one Choice question, probabilities from the API
+            how = "one Choice question; probabilities returned by the API"
+        else:
+            how = (("forced tool call" if m.get("tool_choice") == "forced" else "tool offered, not forced")
+                   + (", temperature 0" if m.get("temperature_0") else ", default temperature")) if m \
+                else "strict JSON schema (temperature not recorded)"
         rows.append(f"| {name(s)} | {how} | {r(s)['invalid']} of {r(s)['cases']} | "
                     f"{r(s).get('tokens_in', 0):,.0f} / {r(s).get('tokens_out', 0):,.0f} |")
     out["llm_how"] = rows

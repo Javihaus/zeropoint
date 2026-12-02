@@ -1,0 +1,21 @@
+{
+ "provider": "typesafe",
+ "model": "jev-1.14.0",
+ "model_requested": "jev-latest",
+ "models_seen": [
+  "jev-1.14.0"
+ ],
+ "sdk": "0.7.6",
+ "python": "3.13.18",
+ "prompt": {
+  "state": "<Ticket|Utterance>:\\n<text>",
+  "instructions": "<question> If no option fits, choose \"none of these\".",
+  "criteria": "one per option (the option as its description) plus the none criterion",
+  "none": "none of these",
+  "none_criterion": "None of the options fits the text."
+ },
+ "mode": {
+  "question_type": "Choice",
+  "probabilities": "returned by the API"
+ }
+}
