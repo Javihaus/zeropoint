@@ -40,7 +40,7 @@ so ZeroPoint can answer *none* with confidence.
 
 <table>
 <thead>
-<tr><th></th><th><img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="44" alt=""><br>ZeroPoint 2.0</th><th>Strands Decider 2B ¹</th><th>Clef-flash ²</th><th>Semantic Router</th><th>Zero-shot NLI</th></tr>
+<tr><th></th><th><img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="44" alt=""><br>ZeroPoint</th><th>Strands Decider 2B ¹</th><th>Clef-flash ²</th><th>Semantic Router</th><th>Zero-shot NLI</th></tr>
 </thead>
 <tbody>
 <tr><td><b>Accuracy</b>: right answer, <i>none</i> included</td><td>57.6%</td><td><b>58.6%</b></td><td>53.3%</td><td>19.4%</td><td>20.7%</td></tr>
