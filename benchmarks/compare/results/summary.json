@@ -2902,6 +2902,179 @@
     "prices_usd_per_mtok": null,
     "mode": null
    }
+  },
+  "llm_jev-1_14_0": {
+   "name": "Jev 1.14.0",
+   "reads_options_together": "yes",
+   "tests": {
+    "bench2000": {
+     "cases": 300,
+     "with_right_option": 150,
+     "choice": 0.9866666666666667,
+     "decision": 0.9066666666666666,
+     "choice_ci": [
+      0.9650288092189501,
+      1.0
+     ],
+     "fpr95": 0.10666666666666667,
+     "auroc": 0.9779555555555555,
+     "sure_wrong": 0.07333333333333333,
+     "sure_wrong_ci": [
+      0.03546099290780142,
+      0.11612903225806452
+     ],
+     "ms_median": 149.64368650001347,
+     "ms_p95": 185.7953053999978,
+     "on_sample": {
+      "cases": 300,
+      "with_right_option": 150,
+      "choice": 0.9866666666666667,
+      "decision": 0.9066666666666666,
+      "fpr95": 0.10666666666666667,
+      "auroc": 0.9779555555555555,
+      "sure_wrong": 0.07333333333333333,
+      "ms_median": 149.64368650001347,
+      "ms_p95": 185.7953053999978
+     },
+     "zeropoint_minus": {
+      "choice": {
+       "diff": -0.19333333333333333,
+       "ci": [
+        -0.26,
+        -0.12666666666666668
+       ],
+       "cases": 150
+      },
+      "sure_wrong": {
+       "diff": -0.04666666666666667,
+       "ci": [
+        -0.09333333333333334,
+        0.0
+       ],
+       "cases": 150
+      }
+     }
+    },
+    "tickets_made": {
+     "cases": 300,
+     "with_right_option": 150,
+     "choice": 0.3,
+     "decision": 0.17333333333333334,
+     "choice_ci": [
+      0.23018959832134295,
+      0.3741507570770244
+     ],
+     "fpr95": 0.96,
+     "auroc": 0.5207555555555554,
+     "sure_wrong": 0.28,
+     "sure_wrong_ci": [
+      0.2101899289208899,
+      0.3513606710158434
+     ],
+     "ms_median": 149.05887349999603,
+     "ms_p95": 199.29963749997341,
+     "on_sample": {
+      "cases": 300,
+      "with_right_option": 150,
+      "choice": 0.3,
+      "decision": 0.17333333333333334,
+      "fpr95": 0.96,
+      "auroc": 0.5207555555555554,
+      "sure_wrong": 0.28,
+      "ms_median": 149.05887349999603,
+      "ms_p95": 199.29963749997341
+     },
+     "zeropoint_minus": {
+      "choice": {
+       "diff": -0.06666666666666667,
+       "ci": [
+        -0.16,
+        0.02666666666666667
+       ],
+       "cases": 150
+      },
+      "sure_wrong": {
+       "diff": -0.26666666666666666,
+       "ci": [
+        -0.3466666666666667,
+        -0.18666666666666668
+       ],
+       "cases": 150
+      }
+     }
+    },
+    "tickets_far": {
+     "cases": 300,
+     "with_right_option": 150,
+     "choice": 0.32,
+     "decision": 0.6466666666666666,
+     "choice_ci": [
+      0.24489439132296276,
+      0.3904188968520366
+     ],
+     "fpr95": 0.02666666666666667,
+     "auroc": 0.9954222222222222,
+     "sure_wrong": 0.0,
+     "sure_wrong_ci": [
+      0.0,
+      0.0
+     ],
+     "ms_median": 148.09666050001624,
+     "ms_p95": 186.07313549999844,
+     "on_sample": {
+      "cases": 300,
+      "with_right_option": 150,
+      "choice": 0.32,
+      "decision": 0.6466666666666666,
+      "fpr95": 0.02666666666666667,
+      "auroc": 0.9954222222222222,
+      "sure_wrong": 0.0,
+      "ms_median": 148.09666050001624,
+      "ms_p95": 186.07313549999844
+     },
+     "zeropoint_minus": {
+      "choice": {
+       "diff": -0.03333333333333333,
+       "ci": [
+        -0.12,
+        0.04666666666666667
+       ],
+       "cases": 150
+      },
+      "sure_wrong": {
+       "diff": 0.0,
+       "ci": [
+        0.0,
+        0.0
+       ],
+       "cases": 150
+      }
+     }
+    }
+   },
+   "ms_median_all": 148.99146349995362,
+   "model_bytes": null,
+   "environment": {
+    "provider": "typesafe",
+    "model": "jev-1.14.0",
+    "model_requested": "jev-latest",
+    "models_seen": [
+     "jev-1.14.0"
+    ],
+    "sdk": "0.7.6",
+    "python": "3.13.18",
+    "prompt": {
+     "state": "<Ticket|Utterance>:\\n<text>",
+     "instructions": "<question> If no option fits, choose \"none of these\".",
+     "criteria": "one per option (the option as its description) plus the none criterion",
+     "none": "none of these",
+     "none_criterion": "None of the options fits the text."
+    },
+    "mode": {
+     "question_type": "Choice",
+     "probabilities": "returned by the API"
+    }
+   }
   }
  },
  "llm_comparison": {
@@ -3614,6 +3787,62 @@
       ]
      }
     }
+   },
+   "llm_jev-1_14_0": {
+    "right": 0.5755555555555556,
+    "silent": 0.11777777777777777,
+    "silent_at": {
+     "0.9": 0.11777777777777777,
+     "0.7": 0.24666666666666667,
+     "0.5": 0.3422222222222222
+    },
+    "acts_when_none": 0.37333333333333335,
+    "right_confident": 0.7625482625482626,
+    "choice": null,
+    "ms_median": 148.99146349995362,
+    "ms_p95": 190.48896229997465,
+    "cases": 900,
+    "invalid": 0,
+    "no_tool_call": 0,
+    "per_test": {
+     "bench2000": {
+      "right": 0.9066666666666666,
+      "choice": null,
+      "silent": 0.07333333333333333
+     },
+     "tickets_made": {
+      "right": 0.17333333333333334,
+      "choice": null,
+      "silent": 0.28
+     },
+     "tickets_far": {
+      "right": 0.6466666666666666,
+      "choice": null,
+      "silent": 0.0
+     }
+    },
+    "tokens_in": 508.77222222222224,
+    "tokens_out": 95.07777777777778,
+    "mode": {
+     "question_type": "Choice",
+     "probabilities": "returned by the API"
+    },
+    "zeropoint_minus": {
+     "right": {
+      "diff": 0.0,
+      "ci": [
+       -0.035555555555555556,
+       0.034444444444444444
+      ]
+     },
+     "silent": {
+      "diff": -0.10444444444444445,
+      "ci": [
+       -0.13555555555555557,
+       -0.07333333333333333
+      ]
+     }
+    }
    }
   },
   "strands_minus": {
@@ -3794,6 +4023,36 @@
      "ci": [
       -0.21333333333333335,
       -0.13111111111111112
+     ]
+    }
+   },
+   "llm_jev-1_14_0": {
+    "right": {
+     "diff": 0.01,
+     "ci": [
+      -0.011111111111111112,
+      0.03222222222222222
+     ]
+    },
+    "silent_0.9": {
+     "diff": -0.11777777777777777,
+     "ci": [
+      -0.14672222222222223,
+      -0.08888888888888889
+     ]
+    },
+    "silent_0.7": {
+     "diff": -0.20444444444444446,
+     "ci": [
+      -0.2422777777777778,
+      -0.16444444444444445
+     ]
+    },
+    "silent_0.5": {
+     "diff": -0.13111111111111112,
+     "ci": [
+      -0.1688888888888889,
+      -0.09333333333333334
      ]
     }
    }

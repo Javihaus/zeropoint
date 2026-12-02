@@ -29,48 +29,41 @@ so ZeroPoint can answer *none* with confidence.
 <br>
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-header.png" width="100%" alt="ZeroPoint: four spheres above a floor; three float at different heights, the fourth almost touches the ground">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-race.gif" width="100%" alt="A stopwatch and five bars: ZeroPoint decides one case in 42 ms on a CPU, Jev in 149 ms, Claude Sonnet 5.5, GPT-6 Luna and zero-shot NLI in 1.5 to 1.7 s">
 
 </div>
 <br>
 
-<p><b>How to read the numbers.</b> Half of the cases have no right option. A random guess, with
-<i>none</i> counted as one more option, gets about 13% right. Always answering <i>none</i> gets
-50% on the first row and 0% when one option is right.</p>
+## Benchmark
 
-<table>
-<thead>
-<tr><th></th><th><img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/brand/zeropoint-mark-256.png" width="44" alt=""><br>ZeroPoint</th><th>Strands Decider 2B ¹</th><th>Clef-flash ²</th><th>Semantic Router</th><th>Zero-shot NLI</th></tr>
-</thead>
-<tbody>
-<tr><td><b>Accuracy</b>: right answer, <i>none</i> included</td><td>57.6%</td><td><b>58.6%</b></td><td>53.3%</td><td>19.4%</td><td>20.7%</td></tr>
-<tr><td><b>Same answer whatever the order</b>: decisions that change when the same options are listed in another order. Lower is better</td><td><b>0%</b></td><td>7.3%</td><td>0%</td><td>0.6%</td><td><b>0%</b></td></tr>
-<tr><td><b>Accuracy</b> when one option is right</td><td>43.8%</td><td><b>58.4%</b></td><td>56.2%</td><td>38.9%</td><td>41.3%</td></tr>
-<tr><td><b>Silent mistakes</b>: no option fits, yet it answers with ≥ 90% confidence. Lower is better</td><td>1.3%</td><td><b>0.0%</b></td><td>5.8%</td><td>– ³</td><td>22.2%</td></tr>
-<tr><td><b>Confident when right</b>: right answers stated with ≥ 90% confidence. Higher is better, and it is what makes the row above comparable: a model that never states 90% cannot make a silent mistake</td><td>33%</td><td>37%</td><td>47%</td><td>– ³</td><td><b>57%</b></td></tr>
-<tr><td><b>Latency</b>, median on a CPU (on a GPU)</td><td><b>42 ms</b></td><td>6,770 ms (93 ms)⁴</td><td>+ 20,000 ms (156 ms)⁵</td><td><b>17 ms</b></td><td>1,697 ms</td></tr>
-<tr><td><b>Model size</b></td><td><b>89 MB</b></td><td>4.8 GB</td><td>19 GB</td><td>91 MB</td><td>369 MB</td></tr>
-<tr><td><b>Runs on</b></td><td><b>CPU</b></td><td>GPU</td><td>GPU</td><td>CPU</td><td>CPU or GPU</td></tr>
-</tbody>
-</table>
+Every case is a text and a list of options. In half of them one option is right; in the other half none is, and the
+right answer is *none*. The cases come from three tests that no model is likely to have seen in training: 900 cases
+in all, 450 of them with no right option. A system that ran on a GPU sits in a grey box.
 
-<sub>Measured on the three tests no model is likely to have seen in training: a 2,000-case test and two
-support-ticket tests, 300 cases of each, 900 in all, half of them with no right option. ZeroPoint, Semantic Router
-and zero-shot NLI on a 2-core CPU with 2 threads, one case at a time. Semantic Router 1.1.1 with its default
-encoder; zero-shot NLI with DeBERTa-v3-base. ¹ AWS, Apache 2.0, and ² Cloudflare, Apache 2.0, each with "None of
-these" added to every list as one more option, so that it can answer <i>none</i>. ³ Semantic Router gives
-similarities, not probabilities. ⁴ On a CPU: measured on another 2-core CPU, on 118 cases of the 2,000-case test,
-where ZeroPoint 1.1 takes 18 ms; 2.0 has the same size and structure as 1.1 and takes the same time on the 900 cases. On a GPU: an NVIDIA L4, on the 900 cases. ⁵ On a CPU: not measured, because
-Clef-flash needs about 19 GB of memory; a lower bound estimated from its size, 4.5 times that of Strands Decider.
-On a GPU: an NVIDIA L4, on the 900 cases. Per-test results, other confidence thresholds and the scripts to run it
-all again: <a href="https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md">BENCHMARK.md</a>.</sub>
+<div align="center">
 
-<br>
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/accuracy-chart.png" width="100%" alt="Right decision against time per decision: ZeroPoint 57.6% in 42 ms on a CPU; Strands Decider 58.6% in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 53.3% in 156 ms on a GPU; Jev 57.6% in 149 ms; Claude 57.0 to 60.3% in 0.8 to 2.1 s; GPT-6 and 6.1 58.0 to 59.9% in 1.6 to 2.3 s; Laya 49.9%; Semantic Router 19.4%; zero-shot NLI 20.7%">
 
-> [!IMPORTANT]
-> Hosted LLMs, through an API, are right in 57–60% of these cases, about as often as ZeroPoint, and take 18 to
-> 55 times longer.
-> See the details [here](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md#the-hosted-llms).
+</div>
+
+The share of right decisions, *none* included, is about the same for the best systems: 57.6% for ZeroPoint, 58.6% for
+Strands Decider, 57.0 to 60.3% for Claude, 57.6% for Jev. A random guess, with *none* counted as one more option, is
+right in about 13% of the cases. When one option is right, ZeroPoint finds it less often than Strands Decider
+(43.8% against 58.4%). What separates the systems is the time they take and how they are wrong.
+
+<div align="center">
+
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/silent-mistakes-chart.png" width="100%" alt="Silent mistakes against time per decision: ZeroPoint 1.3% in 42 ms on a CPU; Claude 0.9 to 1.8% in 0.8 to 2.1 s; Strands Decider 0.0%, in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 5.8% in 156 ms on a GPU; Jev 11.8% in 149 ms; GPT-6 and 6.1 22.7 to 26.0%; zero-shot NLI 22.2%">
+
+</div>
+
+A **silent mistake** is picking an option with at least 90% confidence when none is right. ZeroPoint makes one in 1.3% of
+those cases and takes 42 ms on a 2-core CPU. Claude 5.5, through its API, makes them in 0.9 to 1.8% and takes 0.8 to
+2.1 s. Strands Decider 2B makes none, and takes 93 ms on a GPU and 6.8 s on a CPU. Jev makes them in 11.8% and takes
+149 ms. GPT-6 and 6.1 make them in 23 to 26% and take 1.6 to 2.3 s, and zero-shot NLI in 22% and 1.7 s.
+
+Every table, the results per test, the machines and the scripts to repeat each run are in
+[BENCHMARK.md](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md).
 
 <br>
 
@@ -85,7 +78,7 @@ all again: <a href="https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md
 </tr>
 <tr>
 <td valign="top"><h3>89 MB, no GPU</h3><sub>The model ships inside the package: nothing is downloaded at run time. Strands Decider needs 4.8 GB and a GPU; Clef-flash 19 GB.</sub></td>
-<td valign="top"><h3>42 ms on a CPU</h3><sub>Median on the tests above, on 2 CPU cores. On another 2-core CPU, ZeroPoint 1.1, which has the same size and speed as 2.0, takes 18 ms per decision and Strands Decider 6.8 s.</sub></td>
+<td valign="top"><h3>42 ms on a CPU</h3><sub>Median on the benchmark above, on 2 CPU cores. On another 2-core CPU, ZeroPoint 1.1, which has the same size and speed as 2.0, takes 18 ms per decision and Strands Decider 6.8 s.</sub></td>
 <td valign="top"><h3>Same input, same answer</h3><sub>The order of the options never changes the decision; Strands Decider's changes in 7% of cases, and in 13% of support tickets whose own queue is not on the list. Same decisions on Linux, macOS and Windows, tested on every change.</sub></td>
 <td valign="top"><h3>25 languages</h3><sub>EU languages in the Latin script, plus Catalan, Basque and Galician.</sub></td>
 </tr>
