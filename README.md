@@ -29,7 +29,7 @@ so ZeroPoint can answer *none* with confidence.
 <br>
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-race.gif" width="100%" alt="A stopwatch and five bars: ZeroPoint decides one case in 42 ms on a CPU, Jev in 149 ms, Claude Sonnet 5.5, GPT-6 Luna and zero-shot NLI in 1.5 to 1.7 s">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/zeropoint-demo.gif" width="100%" alt="A Python file open in VS Code. ZeroPoint reads four support tickets and picks password reset, change address and cancel subscription, and marks the ticket about pizza as to review, each decision in under 12 ms">
 
 </div>
 <br>
