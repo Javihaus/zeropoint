@@ -49,10 +49,8 @@ def render_to(folder: Path) -> None:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import make_figures as mf  # imported here: the data checks need no plotting library
 
-    import pandas as pd
-
     mf.setup_style()
-    df = pd.read_csv(mf.DATA, dtype={"model": "string"}, keep_default_na=True).fillna({"model": ""})
+    df = mf.load()
     mf.draw("accuracy", df, folder / NAMES[0])
     mf.draw("silent", df, folder / NAMES[1])
 
@@ -68,10 +66,10 @@ def pixel_difference(a: Path, b: Path) -> str:
     return f"{n} of {x.shape[0] * x.shape[1]} pixels differ ({100 * n / (x.shape[0] * x.shape[1]):.4f}%)"
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--update", action="store_true", help="rewrite Plots/figures/SHA256SUMS from the charts drawn now")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     ok = True
 
     r = subprocess.run([sys.executable, "-I", str(Path(__file__).with_name("extract_data.py")), "--check"])

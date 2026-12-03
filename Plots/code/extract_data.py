@@ -95,10 +95,10 @@ def render_source(summary_bytes: bytes) -> str:
     return json.dumps(src, indent=2) + "\n"
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="compare with the files on disk, write nothing")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     raw = SUMMARY.read_bytes()
     summary = json.loads(raw)

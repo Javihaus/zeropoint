@@ -1,0 +1,5 @@
+# What the notebook Plots/code/plots.ipynb needs on top of the packages that draw the charts.
+# `-c` keeps those packages at the versions of requirements.txt, whatever the notebook packages ask for.
+-c requirements.txt
+-r requirements.txt
+ipykernel==7.4.0
