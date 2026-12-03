@@ -36,38 +36,17 @@ ZeroPoint picks the right option from a list, or says that none of them fits. Yo
 
 Every case is a text and a list of options. In half of them one option is right; in the other half none is, and the
 right answer is *none*. The cases come from three tests that no model is likely to have seen in training: 900 cases
-in all, 450 of them with no right option. A system that ran on a GPU sits in a grey box.
+in all, 450 of them with no right option. For more details visit [BENCHMARK.md](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md).
 
 <br>
+<br>
 
-<div align="center">
-
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/accuracy-chart.png" width="85%" alt="Right decision against time per decision: ZeroPoint 57.6% in 42 ms on a CPU; Strands Decider 58.6% in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 53.3% in 156 ms on a GPU; Jev 57.6% in 149 ms; Claude 57.0 to 60.3% in 0.8 to 2.1 s; GPT-6 and 6.1 58.0 to 59.9% in 1.6 to 2.3 s; Laya 49.9%; Semantic Router 19.4%; zero-shot NLI 20.7%">
+| Plot | Descrpiton |
+|---|---|
+| ![Right decision against time per decision](Plots/figures/accuracy-chart.png) | **Right decision.** How often each system picks the right option, or says none when none is right, against how long it takes. |
+| ![Silent mistakes against time per decision](Plots/figures/silent-mistakes-chart.png) | **Silent mistakes.** How often each system picks an option with at least 90% confidence when none is right, against how long it takes. |
 
 </div>
-
-<sub> The share of right decisions, *none* included, is about the same for the best systems: 57.6% for ZeroPoint, 58.6% for
-Strands Decider, 57.0 to 60.3% for Claude, 57.6% for Jev. A random guess, with *none* counted as one more option, is
-right in about 13% of the cases. When one option is right, ZeroPoint finds it less often than Strands Decider
-(43.8% against 58.4%). What separates the systems is the time they take and how they are wrong.<sub>
-
-<br>
-
-<div align="center">
-
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/silent-mistakes-chart.png" width="85%" alt="Silent mistakes against time per decision: ZeroPoint 1.3% in 42 ms on a CPU; Claude 0.9 to 1.8% in 0.8 to 2.1 s; Strands Decider 0.0%, in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 5.8% in 156 ms on a GPU; Jev 11.8% in 149 ms; GPT-6 and 6.1 22.7 to 26.0%; zero-shot NLI 22.2%">
-
-</div>
-
-<sub> A **silent mistake** is picking an option with at least 90% confidence when none is right. ZeroPoint makes one in 1.3% of
-those cases and takes 42 ms on a 2-core CPU. Claude 5.5, through its API, makes them in 0.9 to 1.8% and takes 0.8 to
-2.1 s. Strands Decider 2B makes none, and takes 93 ms on a GPU and 6.8 s on a CPU. Jev makes them in 11.8% and takes
-149 ms. GPT-6 and 6.1 make them in 23 to 26% and take 1.6 to 2.3 s, and zero-shot NLI in 22% and 1.7 s. <sub>
-
-<br>
-
-> [!NOTE]
-> For more details visit [BENCHMARK.md](https://github.com/Javihaus/zeropoint/blob/main/BENCHMARK.md).
 
 <br>
 
