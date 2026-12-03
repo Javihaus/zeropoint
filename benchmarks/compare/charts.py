@@ -1,7 +1,7 @@
 """The two charts of the README and BENCHMARK.md: right decision against latency, and silent mistakes against latency.
 
 Replaced by Plots/ (seaborn, reproducible to the last byte): see Plots/README.md. Running this script overwrites the
-two charts in assets/ with the previous design; use `python Plots/code/make_figures.py --publish-assets` instead.
+two charts in assets/ with the previous design; use the notebook Plots/code/plots.ipynb instead.
 
     python charts.py                     # reads results/summary.json, writes ../../assets/accuracy-chart.png
                                          # and ../../assets/silent-mistakes-chart.png

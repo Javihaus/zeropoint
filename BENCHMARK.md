@@ -416,8 +416,7 @@ pip install -e . laya==0.4.21 semantic-router==1.1.1 transformers torch datasets
 python benchmarks/compare/build_tests.py
 python benchmarks/compare/run.py zeropoint      # ZeroPoint 2.0; then laya_none, semantic_router, nli
 python benchmarks/compare/report.py             # writes results/ and the tables of this page
-python Plots/code/extract_data.py               # the table of the two charts, from results/summary.json
-python Plots/code/make_figures.py --publish-assets   # the two charts of this page and of the README (pip install -r Plots/requirements.txt)
+# the two charts of this page and of the README: open Plots/code/plots.ipynb and Run All (pip install -r Plots/requirements.txt)
 python benchmarks/compare/adapt.py              # the table of `fit` above; needs pip install ".[fit]"
 ```
 
