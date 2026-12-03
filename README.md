@@ -42,7 +42,7 @@ in all, 450 of them with no right option. A system that ran on a GPU sits in a g
 
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/accuracy-chart.png" width="70%" alt="Right decision against time per decision: ZeroPoint 57.6% in 42 ms on a CPU; Strands Decider 58.6% in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 53.3% in 156 ms on a GPU; Jev 57.6% in 149 ms; Claude 57.0 to 60.3% in 0.8 to 2.1 s; GPT-6 and 6.1 58.0 to 59.9% in 1.6 to 2.3 s; Laya 49.9%; Semantic Router 19.4%; zero-shot NLI 20.7%">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/accuracy-chart.png" width="85%" alt="Right decision against time per decision: ZeroPoint 57.6% in 42 ms on a CPU; Strands Decider 58.6% in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 53.3% in 156 ms on a GPU; Jev 57.6% in 149 ms; Claude 57.0 to 60.3% in 0.8 to 2.1 s; GPT-6 and 6.1 58.0 to 59.9% in 1.6 to 2.3 s; Laya 49.9%; Semantic Router 19.4%; zero-shot NLI 20.7%">
 
 </div>
 
@@ -55,7 +55,7 @@ right in about 13% of the cases. When one option is right, ZeroPoint finds it le
 
 <div align="center">
 
-   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/silent-mistakes-chart.png" width="70%" alt="Silent mistakes against time per decision: ZeroPoint 1.3% in 42 ms on a CPU; Claude 0.9 to 1.8% in 0.8 to 2.1 s; Strands Decider 0.0%, in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 5.8% in 156 ms on a GPU; Jev 11.8% in 149 ms; GPT-6 and 6.1 22.7 to 26.0%; zero-shot NLI 22.2%">
+   <img src="https://raw.githubusercontent.com/Javihaus/zeropoint/main/assets/silent-mistakes-chart.png" width="85%" alt="Silent mistakes against time per decision: ZeroPoint 1.3% in 42 ms on a CPU; Claude 0.9 to 1.8% in 0.8 to 2.1 s; Strands Decider 0.0%, in 93 ms on a GPU and 6.8 s on a CPU; Clef-flash 5.8% in 156 ms on a GPU; Jev 11.8% in 149 ms; GPT-6 and 6.1 22.7 to 26.0%; zero-shot NLI 22.2%">
 
 </div>
 
