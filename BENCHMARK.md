@@ -64,7 +64,7 @@ mistakes to draw.
 Claude 5.5 and ZeroPoint both make silent mistakes in about 1 to 2% of the cases with no right option, and Strands
 Decider in none. ZeroPoint takes 42 ms on a CPU; Claude takes 0.8 to 2.1 s through its API; Strands Decider takes 93 ms
 on a GPU and 6.8 s on a CPU. Jev, the GPT models and zero-shot NLI make them in 12 to 26%. The charts are drawn from
-`results/summary.json` by [charts.py](benchmarks/compare/charts.py).
+`results/summary.json` with seaborn; the code and the data to draw them again are in [Plots](Plots/README.md).
 
 ## All systems, on the three tests
 
@@ -416,7 +416,8 @@ pip install -e . laya==0.4.21 semantic-router==1.1.1 transformers torch datasets
 python benchmarks/compare/build_tests.py
 python benchmarks/compare/run.py zeropoint      # ZeroPoint 2.0; then laya_none, semantic_router, nli
 python benchmarks/compare/report.py             # writes results/ and the tables of this page
-python benchmarks/compare/charts.py             # the two charts of this page and of the README
+python Plots/code/extract_data.py               # the table of the two charts, from results/summary.json
+python Plots/code/make_figures.py --publish-assets   # the two charts of this page and of the README (pip install -r Plots/requirements.txt)
 python benchmarks/compare/adapt.py              # the table of `fit` above; needs pip install ".[fit]"
 ```
 

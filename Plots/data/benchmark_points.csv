@@ -1,0 +1,15 @@
+system_id,system,family,model,hardware,ms_median,right_pct,silent_pct,cases
+zeropoint,ZeroPoint 2.0,ZeroPoint,,CPU,42.498751,57.555556,1.333333,900
+strands_none,Strands Decider 2B,Strands Decider,,GPU,93.151026,58.555556,0.000000,900
+strands_none@cpu,Strands Decider 2B,Strands Decider,,CPU,6769.531988,58.555556,0.000000,900
+clef_flash_none,Clef-flash 9B,Clef-flash,,GPU,155.506117,53.333333,5.777778,900
+laya_none,Laya,Laya,,CPU,592.515675,49.888889,4.888889,900
+llm_jev-1_14_0,Jev 1.14.0,Jev,,API,148.991463,57.555556,11.777778,900
+nli,Zero-shot NLI,Zero-shot NLI,,CPU,1697.262752,20.666667,22.222222,900
+semantic_router,Semantic Router,Semantic Router,,CPU,17.303178,19.444444,,900
+llm_claude-haiku-5-5,Claude Haiku 5.5,Claude,Haiku,API,777.745532,57.000000,1.111111,900
+llm_claude-sonnet-5-5,Claude Sonnet 5.5,Claude,Sonnet,API,1520.216870,59.555556,1.777778,900
+llm_claude-opus-5-5,Claude Opus 5.5,Claude,Opus,API,2123.033406,60.333333,0.888889,900
+llm_gpt-6-luna,GPT-6 Luna,GPT,Luna,API,1589.505392,58.000000,22.666667,900
+llm_gpt-6_1-sol,GPT-6.1 Sol,GPT,Sol,API,2328.855451,59.888889,26.000000,900
+llm_gpt-6_1-terra,GPT-6.1 Terra,GPT,Terra,API,2009.638453,58.888889,24.444444,900
