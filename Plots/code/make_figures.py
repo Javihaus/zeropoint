@@ -3,16 +3,18 @@
     python Plots/code/make_figures.py                   # writes Plots/figures/accuracy-chart.png and silent-mistakes-chart.png
     python Plots/code/make_figures.py --publish-assets  # also copies both to assets/, where the README reads them
 
-The only input is the CSV. Nothing is random, nothing is typed in by hand: every number on a chart comes from a
-row of the CSV, and the positions of the labels are fixed in LABELS below. Same CSV, same library versions
-(Plots/requirements.txt), same pixels.
+The only input is the CSV. Nothing is random and nothing is typed in by hand: every number on a chart is a row of the
+CSV, and the position of every label is fixed in LABELS below. Same CSV and same library versions
+(Plots/requirements.txt) give the same pixels.
 
-What the charts show
-  x   median time per decision, log scale
-  y   right decision, none included (accuracy chart), or silent mistakes: an option picked with probability 0.9
-      or more on the cases with no right option (silent-mistakes chart)
-  Marker shape tells where the system ran: circle on a 2-core CPU, square on a GPU, diamond through a hosted API
-  (network included). ZeroPoint is the only orange mark. Every point has its own label, so no point is anonymous.
+The charts use seaborn's own look: the whitegrid theme, a seaborn colour palette, and the legend seaborn builds from
+the data. Only ZeroPoint is set apart, in orange.
+
+  x       median time per decision, log scale
+  y       right decision, none included (accuracy chart), or silent mistakes: an option picked with probability 0.9
+          or more on the cases with no right option (silent-mistakes chart)
+  colour  the system
+  marker  where it ran: circle on a 2-core CPU, square on a GPU, diamond through a hosted API (network included)
 """
 
 from __future__ import annotations
@@ -26,10 +28,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mtick
 import pandas as pd
 import seaborn as sns
-from matplotlib import font_manager as fm
-from matplotlib.lines import Line2D
 
 PLOTS = Path(__file__).resolve().parents[1]
 REPO = PLOTS.parent
@@ -37,220 +38,180 @@ DATA = PLOTS / "data" / "benchmark_points.csv"
 FIGURES = PLOTS / "figures"
 ASSETS = REPO / "assets"
 
-# The identity of the project (colours and fonts) lives in one place: assets/brand/zp_style.py.
-sys.path.insert(0, str(REPO / "assets" / "brand"))
-import zp_style as zp  # noqa: E402
+FIGSIZE = (13, 7.5)  # inches; at 200 dpi the PNG is 2600 x 1500 pixels
+DPI = 200
+ORANGE = "#FF5A1F"  # ZeroPoint, the colour of the project mark
 
-W, H, DPI = 2400, 1500, 200  # pixels of the PNG: 12 x 7.5 inches at 200 dpi
-AX = (250, 345, 2020, 860)  # left, bottom, width, height of the plot area, in pixels
+# Order of the systems in the legend, and their colours: seaborn's "deep" palette without its orange, which is ZeroPoint's.
+SYSTEMS = ["ZeroPoint", "Claude", "GPT", "Jev", "Strands Decider", "Clef-flash", "Laya", "Zero-shot NLI", "Semantic Router"]
+_DEEP = sns.color_palette("deep")
+PALETTE = dict(zip(SYSTEMS, [ORANGE] + [_DEEP[i] for i in (0, 2, 3, 4, 5, 6, 7, 9)]))
+HARDWARE = {"CPU": "CPU, 2 cores", "GPU": "GPU, NVIDIA L4", "API": "Hosted API"}
+MARKERS = {"CPU, 2 cores": "o", "GPU, NVIDIA L4": "s", "Hosted API": "D"}
+
 XLIM = (10, 20000)
 XTICKS = [10, 30, 100, 300, 1000, 3000, 10000]
 XTICKLABELS = ["10 ms", "30 ms", "100 ms", "300 ms", "1 s", "3 s", "10 s"]
-MARKERS = {"CPU": "o", "GPU": "s", "API": "D"}
-SIZES = {"CPU": 125, "GPU": 105, "API": 95}  # marker area in points^2; a diamond looks larger, so it is smaller
-HARDWARE_TEXT = {"CPU": "2-core CPU", "GPU": "NVIDIA L4 GPU", "API": "Hosted API, network included"}
-
-pt = lambda px: px * 72 / DPI  # pixels of the PNG -> points
-
-
-def setup_style() -> None:
-    """Seaborn theme first, then the project identity on top of it (the order matters: set_theme resets rcParams)."""
-    sns.set_theme(style="white", context="notebook")
-    zp.use()
-    try:  # fail loudly: a silent fallback to another font would change every pixel
-        for family in ("Jost", zp.MONO):
-            fm.findfont(family, fallback_to_default=False)
-    except ValueError as e:
-        raise SystemExit(f"Brand font missing ({e}). The fonts are in assets/brand/fonts.") from e
-    plt.rcParams.update({"axes.grid": False, "savefig.dpi": DPI, "figure.dpi": DPI})
-
 
 # -- labels ---------------------------------------------------------------------------------------------------------
-# One entry per point. Offsets are in pixels of the PNG, from the point.
-#   side    where the text block sits against the point: above, below, right or left
-#   dx, dy  extra shift of the block
-#   r       distance from the centre of the mark to the text
-# Entries with "tag" are the small one-line labels of the crowded groups (Claude and GPT), joined to their mark by a
-# thin line: text position (dx, dy) from the mark and the alignment.
+# One entry per point: where its text sits against the mark ("above", "below", "left" or "right"), and an extra shift
+# in points. An entry with "tag" is a short label joined to its mark by a thin line: (dx, dy, alignment) in points.
 LABELS = {
     "accuracy": {
-        "zeropoint": dict(side="below", color=zp.SIGNAL_DEEP),
-        "strands_none": dict(side="above"),
-        "strands_none@cpu": dict(side="above", dx=50),
-        "clef_flash_none": dict(side="below"),
-        "laya_none": dict(side="below"),
-        "llm_jev-1_14_0": dict(side="right", dx=22, dy=-38),
-        "nli": dict(side="right"),
-        "semantic_router": dict(side="right"),
-        "llm_claude-haiku-5-5": dict(tag=(0, 62, "center")),
-        "llm_claude-sonnet-5-5": dict(tag=(-30, 70, "right")),
-        "llm_claude-opus-5-5": dict(tag=(26, 70, "left")),
-        "llm_gpt-6-luna": dict(tag=(-30, -70, "right")),
-        "llm_gpt-6_1-terra": dict(tag=(-5, -92, "center")),
-        "llm_gpt-6_1-sol": dict(tag=(30, -70, "left")),
+        "zeropoint": dict(pos="below", dy=-4),
+        "strands_none": dict(pos="above"),
+        "strands_none@cpu": dict(pos="above"),
+        "clef_flash_none": dict(pos="below"),
+        "laya_none": dict(pos="below"),
+        "llm_jev-1_14_0": dict(pos="right", dy=-12),
+        "nli": dict(pos="right"),
+        "semantic_router": dict(pos="right"),
+        "llm_claude-haiku-5-5": dict(tag=(0, 24, "center")),
+        "llm_claude-sonnet-5-5": dict(tag=(-18, 34, "right")),
+        "llm_claude-opus-5-5": dict(tag=(14, 34, "left")),
+        "llm_gpt-6-luna": dict(tag=(-18, -30, "right")),
+        "llm_gpt-6_1-terra": dict(tag=(0, -42, "center")),
+        "llm_gpt-6_1-sol": dict(tag=(18, -30, "left")),
     },
     "silent": {
-        "zeropoint": dict(side="above", color=zp.SIGNAL_DEEP),
-        "strands_none": dict(side="below"),
-        "strands_none@cpu": dict(side="above", dx=30),
-        "clef_flash_none": dict(side="right"),
-        "laya_none": dict(side="right"),
-        "llm_jev-1_14_0": dict(side="above"),
-        "nli": dict(side="below"),
-        "llm_claude-haiku-5-5": dict(tag=(0, -55, "center")),
-        "llm_claude-sonnet-5-5": dict(tag=(-10, -55, "center")),
-        "llm_claude-opus-5-5": dict(tag=(22, -55, "left")),
-        "llm_gpt-6-luna": dict(tag=(-45, 5, "right")),
-        "llm_gpt-6_1-terra": dict(tag=(-30, 40, "right")),
-        "llm_gpt-6_1-sol": dict(tag=(30, 45, "left")),
+        "zeropoint": dict(pos="above", dy=2),
+        "strands_none": dict(pos="below"),
+        "strands_none@cpu": dict(pos="above"),
+        "clef_flash_none": dict(pos="right"),
+        "laya_none": dict(pos="right"),
+        "llm_jev-1_14_0": dict(pos="above"),
+        "nli": dict(pos="below"),
+        "llm_claude-haiku-5-5": dict(tag=(0, -44, "center")),
+        "llm_claude-sonnet-5-5": dict(tag=(-4, -44, "center")),
+        "llm_claude-opus-5-5": dict(tag=(14, -44, "left")),
+        "llm_gpt-6-luna": dict(tag=(-20, 6, "right")),
+        "llm_gpt-6_1-terra": dict(tag=(-16, 22, "right")),
+        "llm_gpt-6_1-sol": dict(tag=(16, 20, "left")),
     },
 }
-# Heading of a group of points: its name and range, where it sits against the group, and an extra shift.
-GROUPS = {
-    "accuracy": {
-        "Claude": dict(name="Claude 5.5 · API", side="above", dx=0, dy=60),
-        "GPT": dict(name="GPT-6 and 6.1 · API", side="below", dx=110, dy=-95),
-    },
-    "silent": {
-        "Claude": dict(name="Claude 5.5 · API", side="below", dx=0, dy=-75),
-        "GPT": dict(name="GPT-6 and 6.1 · API", side="right", dx=20, dy=0),
-    },
+
+_POS = {  # offset in points, horizontal and vertical alignment
+    "above": (0, 9, "center", "bottom"),
+    "below": (0, -9, "center", "top"),
+    "right": (9, 0, "left", "center"),
+    "left": (-9, 0, "right", "center"),
 }
 
 pct = lambda v: f"{v:.1f}%"
 secs = lambda ms: f"{ms / 1000:.1f} s" if ms >= 1000 else f"{ms:,.0f} ms"
 
 
-def _text_block(ax, x, y, name, sub, side, color, r=19, dx=0, dy=0):
-    """The name of a system in Jost and its two numbers in Plex Mono, put at its mark."""
-    kw = dict(textcoords="offset pixels", zorder=6, annotation_clip=False)
-    if side == "above":
-        ha, xo, yn, ys, vn, vs = "center", dx, r + 50 + dy, r + 8 + dy, "bottom", "bottom"
-    elif side == "below":
-        ha, xo, yn, ys, vn, vs = "center", dx, -(r + 8) + dy, -(r + 52) + dy, "top", "top"
-    elif side == "right":
-        ha, xo, yn, ys, vn, vs = "left", r + 14 + dx, 3 + dy, -3 + dy, "bottom", "top"
+def setup_style() -> None:
+    """The seaborn theme, and nothing on top of it but the figure size and the dpi."""
+    sns.set_theme(context="notebook", style="whitegrid", font_scale=1.15)
+    plt.rcParams.update({"figure.dpi": DPI, "savefig.dpi": DPI, "axes.titlelocation": "left"})
+
+
+def _label(ax, row, spec, y_col, text_color):
+    x, y = row["ms_median"], row[y_col]
+    if "tag" in spec:
+        dx, dy, ha = spec["tag"]
+        ax.annotate(
+            f"{row['model']} {pct(y)}", (x, y), (dx, dy), textcoords="offset points", ha=ha, va="center",
+            fontsize=10.5, color="0.25", annotation_clip=False,
+            arrowprops=dict(arrowstyle="-", color="0.55", lw=0.8, shrinkA=1, shrinkB=6),
+        )
+        return
+    dx, dy, ha, va = _POS[spec["pos"]]
+    on_cpu = row["system_id"] == "strands_none@cpu"
+    if row["family"] == "ZeroPoint":
+        text, weight, size = f"ZeroPoint 2.0\n{pct(y)} · {secs(x)}", "bold", 12.5
     else:
-        ha, xo, yn, ys, vn, vs = "right", -(r + 14) + dx, 3 + dy, -3 + dy, "bottom", "top"
-    ax.annotate(name, (x, y), (xo, yn), fontsize=pt(40), color=color, weight="semibold", ha=ha, va=vn, **kw)
-    ax.annotate(sub, (x, y), (xo, ys), fontsize=pt(33), color=color, family=zp.MONO, ha=ha, va=vs, **kw)
-
-
-def _tag(ax, x, y, text, dx, dy, ha):
+        values = f"{pct(y)} · {secs(x)}" + (" on a CPU" if on_cpu else "")
+        text, weight, size = f"{row['system']}\n{values}", "normal", 10.5
     ax.annotate(
-        text, (x, y), (dx, dy), textcoords="offset pixels", fontsize=pt(33), color=zp.GRAPHITE, family=zp.MONO,
-        ha=ha, va="center", zorder=6, annotation_clip=False,
-        arrowprops=dict(arrowstyle="-", color=zp.STONE_DARK, lw=pt(2), shrinkA=2, shrinkB=11),
+        text, (x, y), (dx + spec.get("dx", 0), dy + spec.get("dy", 0)), textcoords="offset points", ha=ha, va=va,
+        fontsize=size, fontweight=weight, color=text_color, linespacing=1.25, annotation_clip=False,
     )
 
 
 def draw(metric: str, df: pd.DataFrame, out: Path) -> None:
     silent = metric == "silent"
-    col = "silent_pct" if silent else "right_pct"
-    d = df.dropna(subset=[col]).copy()  # Semantic Router has no probabilities: not in the silent-mistakes chart
-    d["is_zp"] = d["family"].eq("ZeroPoint")
+    y_col = "silent_pct" if silent else "right_pct"
+    d = df.dropna(subset=[y_col]).copy()  # Semantic Router gives no probabilities: not in the silent-mistakes chart
+    d["System"] = pd.Categorical(d["family"], categories=SYSTEMS, ordered=True)
+    d["Where it ran"] = pd.Categorical(d["hardware"].map(HARDWARE), categories=list(HARDWARE.values()), ordered=True)
 
-    fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
-    ax = fig.add_axes([AX[0] / W, AX[1] / H, AX[2] / W, AX[3] / H])
-    ylim = (-10, 32.5) if silent else (10, 72)
-    yticks = [0, 10, 20, 30] if silent else [10, 20, 30, 40, 50, 60, 70]
+    fig, ax = plt.subplots(figsize=FIGSIZE)
 
-    # Grid, axes and ticks.
+    # The same Strands Decider model on a GPU and on a CPU: a dashed line says it is one system.
+    sd = d[d["family"].eq("Strands Decider")]
+    sns.lineplot(data=sd, x="ms_median", y=y_col, color=PALETTE["Strands Decider"], lw=1.4, ls="--", alpha=0.7,
+                 errorbar=None, sort=False, ax=ax, zorder=1)
+
+    # Every point: colour is the system, marker is where it ran. The legend is seaborn's own.
+    sns.scatterplot(
+        data=d, x="ms_median", y=y_col, hue="System", hue_order=[k for k in SYSTEMS if k in set(d["family"])],
+        palette=PALETTE,
+        style="Where it ran", style_order=list(HARDWARE.values()), markers=MARKERS,
+        s=150, edgecolor="white", linewidth=1.2, clip_on=False, ax=ax, zorder=3,
+    )
+    zp = d[d["family"].eq("ZeroPoint")]  # ZeroPoint is set apart: larger, with a dark outline
+    sns.scatterplot(data=zp, x="ms_median", y=y_col, color=ORANGE, marker="o", s=300, edgecolor="0.15",
+                    linewidth=1.8, legend=False, clip_on=False, ax=ax, zorder=5)
+
+    for _, row in d.iterrows():
+        color = "#C43D0B" if row["family"] == "ZeroPoint" else "0.3"
+        _label(ax, row, LABELS[metric][row["system_id"]], y_col, color)
+
+    # Axes.
     ax.set_xscale("log")
     ax.set_xlim(*XLIM)
-    ax.set_ylim(*ylim)
     ax.set_xticks(XTICKS, XTICKLABELS)
-    ax.set_yticks(yticks, [f"{t}%" for t in yticks])
     ax.minorticks_off()
-    ax.grid(axis="y", color=zp.SAND, lw=pt(2), zorder=0.5)
+    if silent:
+        ax.set_ylim(-4.5, 30.5)
+        ax.set_yticks([0, 5, 10, 15, 20, 25, 30])
+    else:
+        ax.set_ylim(10, 68)
+        ax.set_yticks([10, 20, 30, 40, 50, 60])
+    ax.yaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
+    ax.set_xlabel("Median time per decision (log scale)")
+    ax.set_ylabel("Silent mistakes" if silent else "Right decision")
     sns.despine(ax=ax)
-    for s in ("left", "bottom"):
-        ax.spines[s].set_color(zp.STONE_DARK)
-        ax.spines[s].set_linewidth(pt(4))
-    ax.tick_params(colors=zp.GRAPHITE, labelsize=pt(38), length=0, pad=pt(20))
-    for t in ax.get_xticklabels() + ax.get_yticklabels():
-        t.set_family(zp.MONO)
-    ax.set_xlabel("Median time per decision", fontsize=pt(44), color=zp.GRAPHITE, weight="medium", labelpad=pt(26))
-    ax.set_ylabel("Silent mistakes" if silent else "Right decision", fontsize=pt(44), color=zp.GRAPHITE,
-                  weight="medium", labelpad=pt(28))
 
-    # The same Strands Decider model on a GPU and on a CPU: a thin dashed line says it is one system.
-    sd = d[d["family"].eq("Strands Decider")]
-    sns.lineplot(data=sd, x="ms_median", y=col, color=zp.STONE_DARK, lw=pt(3), ls=(0, (4, 3)), errorbar=None,
-                 sort=False, ax=ax, zorder=2)
-
-    # The points. Hue: ZeroPoint against the rest. Marker: where it ran.
-    sns.scatterplot(
-        data=d, x="ms_median", y=col, hue="is_zp", palette={True: zp.SIGNAL, False: zp.STONE},
-        style="hardware", markers=MARKERS, size="hardware", sizes=SIZES, edgecolor=zp.GRAPHITE, linewidth=pt(3),
-        legend=False, clip_on=False, ax=ax, zorder=4,
-    )
-    z = d[d["is_zp"]]  # the orange mark gets the black outline of the identity
-    sns.scatterplot(data=z, x="ms_median", y=col, marker="o", s=SIZES["CPU"], facecolor=zp.SIGNAL,
-                    edgecolor=zp.INK, linewidth=pt(3), legend=False, clip_on=False, ax=ax, zorder=5)
-
-    # Labels.
-    spec = LABELS[metric]
-    for _, r in d.iterrows():
-        lab = spec[r["system_id"]]
-        x, y = r["ms_median"], r[col]
-        if "tag" in lab:
-            dx, dy, ha = lab["tag"]
-            _tag(ax, x, y, r["model"], dx, dy, ha)
-            continue
-        sub = f"{pct(y)} · {secs(x)}" + (" on a CPU" if r["system_id"] == "strands_none@cpu" else "")
-        r_px = 34 if r["hardware"] == "GPU" else 19
-        _text_block(ax, x, y, r["system"], sub, lab["side"], lab.get("color", zp.GRAPHITE), r_px,
-                    lab.get("dx", 0), lab.get("dy", 0))
-    for family, g in GROUPS[metric].items():
-        m = d[d["family"].eq(family)]
-        gx = (m["ms_median"].min() * m["ms_median"].max()) ** 0.5  # middle of the group on a log axis
-        gy = m[col].max() if g["side"] == "above" else m[col].min() if g["side"] == "below" else m[col].mean()
-        x_text = m["ms_median"].max() if g["side"] == "right" else gx
-        rng = (f"{pct(m[col].min())}–{pct(m[col].max())} · "
-               f"{secs(m['ms_median'].min())}–{secs(m['ms_median'].max())}")
-        _text_block(ax, x_text, gy, g["name"], rng, g["side"], zp.GRAPHITE, 19, g["dx"], g["dy"])
-
-    # Title, subtitle, legend of the markers and notes.
     if silent:
         title = "Few confident mistakes, in 42 ms on a CPU"
         sub = ("How often a system picks an option with at least 90% confidence when none is right, "
-               "and how long it takes  ·  900 new cases")
-        note = ("Each label: silent mistakes, and median time per decision. API systems were called from Google Colab, "
-                "network included;\nthe rest ran on a 2-core CPU, or on the GPU where marked. "
-                "Semantic Router gives no probabilities: not shown.")
+               "and how long it takes. 900 new cases.")
+        note = ("Each label: silent mistakes and median time per decision. API systems were called from Google Colab, "
+                "network included. Semantic Router gives no probabilities: not shown.")
     else:
         title = "As often right as the best systems, in 42 ms on a CPU"
-        sub = "How often the answer is right, none included, and how long it takes  ·  900 new cases"
-        note = ("Each label: right decision, none included, and median time per decision. API systems were called from "
-                "Google Colab, network included;\nthe rest ran on a 2-core CPU, or on the GPU where marked. "
-                "Half of the cases have no right option: a random guess, with none as one more option, is right in about 13%.")
-    fig.text(AX[0] / W, 1 - 52 / H, title, fontsize=pt(66), color=zp.INK, weight="semibold", va="top")
-    fig.text(AX[0] / W, 1 - 142 / H, sub, fontsize=pt(36), color=zp.GRAPHITE, va="top")
-    fig.text(AX[0] / W, 26 / H, note, fontsize=pt(28), color=zp.GRAPHITE, va="bottom", linespacing=1.45)
+        sub = "How often the answer is right, none included, and how long it takes. 900 new cases."
+        note = ("Each label: right decision and median time per decision. API systems were called from Google Colab, "
+                "network included. Half of the cases have no right option:\na random guess, with none as one more "
+                "option, is right in about 13%.")
+    ax.set_title(title, fontsize=19, fontweight="bold", pad=34)
+    ax.text(0, 1.025, sub, transform=ax.transAxes, fontsize=11.5, color="0.35", va="bottom")
+    fig.text(0.075, 0.015, note, fontsize=9.5, color="0.35", va="bottom", linespacing=1.4)
 
-    handles = [Line2D([], [], ls="", marker=MARKERS[k], markersize=pt(30) * (SIZES[k] / SIZES["CPU"]) ** 0.5,
-                      markerfacecolor=zp.STONE, markeredgecolor=zp.GRAPHITE, markeredgewidth=pt(3))
-               for k in MARKERS]
-    leg = fig.legend(handles, [HARDWARE_TEXT[k] for k in MARKERS], loc="upper right", ncols=3, frameon=False,
-                     bbox_to_anchor=((AX[0] + AX[2]) / W, 1 - 186 / H), prop=dict(size=pt(34)),
-                     handletextpad=0.4, columnspacing=1.6, borderaxespad=0)
-    for t in leg.get_texts():
-        t.set_color(zp.GRAPHITE)
+    sns.move_legend(ax, "center left", bbox_to_anchor=(1.02, 0.5), frameon=False, labelspacing=0.55)
+    fig.subplots_adjust(left=0.075, right=0.80, top=0.86, bottom=0.17)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     # metadata Software=None: matplotlib would otherwise write its version into the file.
-    fig.savefig(out, dpi=DPI, facecolor=zp.PAPER, metadata={"Software": None})
+    fig.savefig(out, dpi=DPI, facecolor="white", metadata={"Software": None})
     plt.close(fig)
 
 
-def main() -> int:
+def load() -> pd.DataFrame:
+    return pd.read_csv(DATA, dtype={"model": "string"}, keep_default_na=True).fillna({"model": ""})
+
+
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--publish-assets", action="store_true", help="also copy the two PNGs to assets/ (the README reads them there)")
-    args = ap.parse_args()
+    ap.add_argument("--publish-assets", action="store_true",
+                    help="also copy the two PNGs to assets/ (the README reads them there)")
+    args = ap.parse_args(argv)
 
     setup_style()
-    df = pd.read_csv(DATA, dtype={"model": "string"}, keep_default_na=True).fillna({"model": ""})
+    df = load()
     outputs = {"accuracy": FIGURES / "accuracy-chart.png", "silent": FIGURES / "silent-mistakes-chart.png"}
     for metric, path in outputs.items():
         draw(metric, df, path)
