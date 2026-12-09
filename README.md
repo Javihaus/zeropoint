@@ -32,6 +32,8 @@ ZeroPoint picks the right option from a list, or says that none of them fits. Yo
 </div>
 <br>
 
+[Try the interactive support triage demo](https://javihaus.github.io/zeropoint/support-triage/) · Edit the shared categories and add your own tickets in a browser simulation.
+
 ## Benchmark
 
 Every case is a text and a list of options. In half of them one option is right; in the other half none is, and the
