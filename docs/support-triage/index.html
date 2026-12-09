@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroPoint · Support triage</title>
+<style>
+:root { color-scheme:dark; --bg:#101311; --panel:#171d19; --line:#354039; --text:#edf3ee; --muted:#a9b5ad; --green:#9dcda9; --blue:#a8c9ec; --amber:#e6c690 }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 Inter,Arial,sans-serif }
+.wrap { width:min(1440px,calc(100% - 88px)); margin:auto }
+header { background:linear-gradient(115deg,#1b261e,#111512 72%); border-bottom:1px solid var(--line) }
+.hero { display:grid; grid-template-columns:1.15fr 1fr; gap:48px; align-items:end; padding:46px 0 }
+.brand { font-size:22px; font-weight:800; letter-spacing:-.05em }
+h1 { margin:20px 0 0; font-size:clamp(54px,7vw,100px); line-height:.92; letter-spacing:-.085em }
+h1 span { color:var(--green) }
+h2,p { margin:0 }
+h2 { font-size:23px; letter-spacing:-.04em }
+.catalog { border-top:2px solid var(--green); padding-top:13px }
+.muted { color:var(--muted) }
+.chips { display:flex; flex-wrap:wrap; gap:7px; padding:0; margin:15px 0; list-style:none }
+.chips li { display:flex; align-items:center; gap:7px; border:1px solid var(--line); padding:3px 4px 3px 9px; border-radius:5px; background:var(--panel) }
+button,input { font:inherit; border:1px solid var(--line); border-radius:5px; color:inherit; background:#1b221d; padding:8px 11px }
+button { cursor:pointer; font-weight:650 }
+button:hover { border-color:var(--green) }
+button:focus-visible,input:focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+.remove { padding:0 6px; border-color:transparent; color:var(--muted); background:none; font-size:18px }
+.primary { color:#142219; background:var(--green); border-color:var(--green) }
+button:disabled { opacity:.5; cursor:default }
+form { display:flex; gap:8px; align-items:center }
+input { min-width:0; width:100% }
+main { padding:26px 0 48px }
+.toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:16px; border-bottom:1px solid var(--line) }
+.actions { display:flex; gap:8px }
+#ticket-form { margin:16px 0 }
+.table { border:1px solid var(--line); border-radius:7px; overflow:hidden; background:var(--panel) }
+table { width:100%; border-collapse:collapse; text-align:left }
+th,td { border-bottom:1px solid var(--line); padding:13px 15px; overflow-wrap:anywhere }
+th { color:var(--muted); font-size:12px; background:#1c241e }
+tbody tr:last-child td { border-bottom:0 }
+.result { width:26% }
+.row-action { width:1%; white-space:nowrap; text-align:right }
+.index { width:1%; color:var(--muted); font:13px ui-monospace,monospace }
+.assigned { color:var(--green); font-weight:700 }
+.review { color:var(--amber); font-weight:700 }
+.closed { color:var(--blue) }
+footer { margin-top:14px; color:var(--muted); font-size:13px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@media(max-width:850px) { .hero { grid-template-columns:1fr; gap:28px; padding:30px 0 } .wrap { width:calc(100% - 36px) } }
+@media(max-width:550px) { .toolbar { align-items:flex-start; flex-direction:column } th,td { padding:10px 6px } .row-action { white-space:normal } .row-action button { padding:4px } }
+</style>
+</head>
+<body>
+<header>
+<div class="hero wrap">
+<div><div class="brand">ZeroPoint<span style="color:var(--green)">.</span></div><h1>Support <span>triage</span></h1></div>
+<section class="catalog" aria-labelledby="category-title">
+<h2 id="category-title">Shared categories</h2>
+<p class="muted">Every ticket uses this same list.</p>
+<ul class="chips" id="categories"></ul>
+<form id="category-form">
+<label class="sr" for="category">New category</label>
+<input id="category" placeholder="New category" maxlength="60" required>
+<button>Add category</button>
+</form>
+</section>
+</div>
+</header>
+<main class="wrap">
+<div class="toolbar">
+<h2>Ticket queue</h2>
+<div class="actions"><button id="reset">Reset demo</button><button class="primary" id="run">Classify tickets</button></div>
+</div>
+<form id="ticket-form">
+<label class="sr" for="ticket">New ticket message</label>
+<input id="ticket" placeholder="Enter a support request…" maxlength="500" required>
+<button>Add ticket</button>
+</form>
+<div class="table">
+<table>
+<thead><tr><th scope="col">#</th><th scope="col">Message</th><th scope="col" class="result">Decision</th><th scope="col" class="row-action"><span class="sr">Actions</span></th></tr></thead>
+<tbody id="tickets"></tbody>
+</table>
+</div>
+<p class="sr" role="status" id="status"></p>
+<footer><p>Simulation · Decisions use local keyword matching. Unmatched or ambiguous tickets go to review.</p><p style="margin-top:8px">Copyright Zeropoint 2026</p></footer>
+</main>
+<script>
+const defaults = ['Password reset', 'Cancel subscription', 'Change address', 'Report a bug'];
+const examples = [
+  'I forgot my password and cannot log in',
+  'I moved to a new flat, how do I update my address?',
+  'Where is the best place to get pizza near the office?',
+  'Please cancel my subscription'
+];
+const signals = [
+  /\b(password|passcode|log in|sign in)\b/,
+  /\b(cancel|terminate|end)\b.*\b(subscription|membership|plan)\b|\bunsubscribe\b/,
+  /\b(change|update|new)\b.*\b(address)\b|\b(moved|relocated)\b/,
+  /\b(bug|crash|crashes|error|broken)\b/
+];
+const categoriesView = document.querySelector('#categories');
+const ticketsView = document.querySelector('#tickets');
+const categoryInput = document.querySelector('#category');
+const ticketInput = document.querySelector('#ticket');
+const run = document.querySelector('#run');
+const status = document.querySelector('#status');
+const reset = document.querySelector('#reset');
+let categories, tickets, decisions, reviewed;
+
+function normalize(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function matches(message, category) {
+  const index = defaults.indexOf(category);
+  const phrase = normalize(category);
+  return (phrase !== '' && (' ' + message + ' ').includes(' ' + phrase + ' ')) ||
+    (index >= 0 && signals[index].test(message));
+}
+
+function invalidate(message) {
+  decisions = null;
+  reviewed = new Set();
+  status.textContent = message;
+  render();
+}
+
+function render() {
+  categoriesView.replaceChildren();
+  categories.forEach((category, index) => {
+    const item = document.createElement('li');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Remove ' + category);
+    remove.addEventListener('click', () => {
+      categories.splice(index, 1);
+      invalidate('Category removed. Run classification again.');
+      categoryInput.focus();
+    });
+    item.append(category, remove);
+    categoriesView.append(item);
+  });
+
+  ticketsView.replaceChildren();
+  tickets.forEach((message, index) => {
+    const row = ticketsView.insertRow();
+    const id = row.insertCell();
+    id.className = 'index';
+    id.textContent = String(index + 1).padStart(2, '0');
+    row.insertCell().textContent = message;
+    const outcome = row.insertCell();
+    const action = row.insertCell();
+    action.className = 'row-action';
+    if (!decisions) {
+      outcome.textContent = '—';
+      outcome.setAttribute('aria-label', 'Pending');
+    } else if (reviewed.has(index)) {
+      outcome.textContent = 'Outside catalog';
+      outcome.className = 'closed';
+    } else if (decisions[index]) {
+      outcome.textContent = decisions[index];
+      outcome.className = 'assigned';
+    } else {
+      outcome.textContent = 'Needs review';
+      outcome.className = 'review';
+      const button = document.createElement('button');
+      button.textContent = 'Mark outside catalog';
+      button.setAttribute('aria-label', 'Mark ticket ' + (index + 1) + ' outside catalog');
+      button.addEventListener('click', () => {
+        reviewed.add(index);
+        render();
+        status.textContent = 'Ticket ' + (index + 1) + ' marked outside catalog.';
+        run.focus();
+      });
+      action.append(button);
+    }
+  });
+  run.disabled = categories.length === 0;
+  run.title = run.disabled ? 'Add a category to classify tickets' : '';
+}
+
+document.querySelector('#category-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const category = categoryInput.value.trim();
+  if (!normalize(category)) {
+    categoryInput.setCustomValidity('Enter a category with at least one letter or number.');
+    categoryInput.reportValidity();
+    return;
+  }
+  if (categories.some(existing => normalize(existing) === normalize(category))) {
+    categoryInput.setCustomValidity('This category already exists.');
+    categoryInput.reportValidity();
+    return;
+  }
+  categories.push(defaults.find(original => normalize(original) === normalize(category)) ?? category);
+  categoryInput.value = '';
+  invalidate('Category added. Run classification again.');
+  categoryInput.focus();
+});
+categoryInput.addEventListener('input', () => categoryInput.setCustomValidity(''));
+
+document.querySelector('#ticket-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const message = ticketInput.value.trim();
+  if (!message) return;
+  tickets.push(message);
+  ticketInput.value = '';
+  invalidate('Ticket added. Run classification again.');
+  ticketInput.focus();
+});
+
+run.addEventListener('click', () => {
+  decisions = tickets.map(ticket => {
+    const message = normalize(ticket);
+    const candidates = categories.filter(category => matches(message, category));
+    return candidates.length === 1 ? candidates[0] : null;
+  });
+  reviewed.clear();
+  render();
+  const pending = decisions.filter(decision => decision === null).length;
+  status.textContent = (decisions.length - pending) + ' classified, ' + pending + ' to review.';
+});
+
+function restore() {
+  categories = [...defaults];
+  tickets = [...examples];
+  categoryInput.value = '';
+  categoryInput.setCustomValidity('');
+  ticketInput.value = '';
+  invalidate('Demo reset.');
+}
+reset.addEventListener('click', restore);
+restore();
+</script>
+</body>
+</html>
