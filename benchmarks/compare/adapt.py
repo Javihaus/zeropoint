@@ -39,8 +39,10 @@ def score(zp, items):
 def main():
     pool, _ = bdata.tickets()
     texts, labels = [t for t, _ in pool[:N]], [q for _, q in pool[:N]]
-    tests = {t: json.load(open(os.path.join(HERE, "tests", f"{t}.json"), encoding="utf-8"))
-             for t in ("tickets_made", "tickets_far")}
+    tests = {}
+    for name in ("tickets_made", "tickets_far"):
+        with open(os.path.join(HERE, "tests", f"{name}.json"), encoding="utf-8") as source:
+            tests[name] = json.load(source)
     held = {it["text"] for items in tests.values() for it in items}
     assert not held & set(texts), "a training ticket is also a test ticket"
     zp = ZeroPoint(threads=THREADS)

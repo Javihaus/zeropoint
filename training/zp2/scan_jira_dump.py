@@ -44,7 +44,6 @@ kept = collections.Counter()
 comps = collections.defaultdict(collections.Counter)
 CAP, START, END, TAG = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 seen = 0
-out = open(f"sample_{TAG}.jsonl", "w", encoding="utf-8")
 t0 = time.time()
 n = 0
 
@@ -56,50 +55,50 @@ def dump():
                    "top_components": {k: v.most_common(15) for k, v in comps.items()}}, g)
 
 
-while True:
-    h = rd(4)
-    if h is None:
-        break
-    L = struct.unpack("<i", h)[0]
-    if L == -1:
-        continue
-    body = rd(L - 4)
-    if body is None:
-        break
-    if L > 1500 and seen < START:
+with open(f"sample_{TAG}.jsonl", "w", encoding="utf-8") as out:
+    while True:
+        h = rd(4)
+        if h is None:
+            break
+        L = struct.unpack("<i", h)[0]
+        if L == -1:
+            continue
+        body = rd(L - 4)
+        if body is None:
+            break
+        if L > 1500 and seen < START:
+            seen += 1
+            continue
+        d = bson.decode(h + body)
+        if "db" in d and "collection" in d and ("EOF" in d or "CRC" in d or "metadata" in d):
+            cur = d["collection"]
+            continue
+        fl = d.get("fields")
+        if not fl:
+            continue
         seen += 1
-        continue
-    d = bson.decode(h + body)
-    if "db" in d and "collection" in d and ("EOF" in d or "CRC" in d or "metadata" in d):
-        cur = d["collection"]
-        continue
-    fl = d.get("fields")
-    if not fl:
-        continue
-    seen += 1
-    if seen <= START:
-        continue
-    if seen > END:
-        break
-    tot[cur] += 1
-    n += 1
-    cs = [c.get("name") for c in (fl.get("components") or []) if isinstance(c, dict)]
-    desc = fl.get("description") or ""
-    if desc:
-        wd[cur] += 1
-    if cs:
-        wc[cur] += 1
-        for c in cs:
-            comps[cur][c] += 1
-        if kept[cur] < CAP:
-            kept[cur] += 1
-            out.write(json.dumps({"repo": cur, "key": d.get("key"), "summary": fl.get("summary"), "desc": desc[:500],
-                                  "components": cs, "type": (fl.get("issuetype") or {}).get("name"),
-                                  "created": fl.get("created")}, ensure_ascii=False) + "\n")
-    if n % 100000 == 0:
-        print(n, round(time.time() - t0), "s", flush=True)
-        dump()
-        out.flush()
-dump()
-out.close()
+        if seen <= START:
+            continue
+        if seen > END:
+            break
+        tot[cur] += 1
+        n += 1
+        cs = [c.get("name") for c in (fl.get("components") or []) if isinstance(c, dict)]
+        desc = fl.get("description") or ""
+        if desc:
+            wd[cur] += 1
+        if cs:
+            wc[cur] += 1
+            for c in cs:
+                comps[cur][c] += 1
+            if kept[cur] < CAP:
+                kept[cur] += 1
+                out.write(json.dumps({"repo": cur, "key": d.get("key"), "summary": fl.get("summary"), "desc": desc[:500],
+                                      "components": cs, "type": (fl.get("issuetype") or {}).get("name"),
+                                      "created": fl.get("created")}, ensure_ascii=False) + "\n")
+        if n % 100000 == 0:
+            print(n, round(time.time() - t0), "s", flush=True)
+            dump()
+            out.flush()
+    dump()
 print("DONE", n, flush=True)

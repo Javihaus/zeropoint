@@ -30,9 +30,9 @@ filelock==4.1.0 ; python_full_version < '3.11' \
     # via
     #   -r ci-torch.in
     #   huggingface-hub
-filelock==4.2.7 ; python_full_version >= '3.11' \
-    --hash=sha256:31f6f7e3a8b6f0bd89114d30c5d5218ea1cfb63e5c4aa695b7559314a209bc7f \
-    --hash=sha256:d08972bbca2b8767ee552aff877b091dd111ffb1d22de7de885766ea7d719d5e
+filelock==4.5.0 ; python_full_version >= '3.11' \
+    --hash=sha256:1b2ac1aef79147ee7493314a3e2699cf5d84987f18880b3fd6454fbd16c65a7b \
+    --hash=sha256:a8ddb01559ffd4c9c946fca85ab44e6f02510d6274b95a6a6c465644b953fa36
     # via
     #   -r ci-torch.in
     #   huggingface-hub
