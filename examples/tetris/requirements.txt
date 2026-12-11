@@ -5,5 +5,5 @@ openai>=1.60.0
 numpy>=1.22
 pandas>=2.0
 matplotlib>=3.7
-tqdm>=4.66
-requests>=2.31
+tqdm>=4.66.3
+requests>=2.33.0
