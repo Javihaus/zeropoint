@@ -1,8 +1,8 @@
 """ZeroPoint 2.0: keep training the released 1.1 model on real component queues from Jira (CC BY 4.0) mixed with a share of the original data, and measure it on the three tests of the README comparison."""
-import os, json, gzip, random, collections, time, hashlib
+import os, json, gzip, random, collections, time
+from pathlib import Path
 import numpy as np
 import fit_gpu as F
-from zeropoint import ZeroPoint
 
 TESTS = ["bench2000", "tickets_made", "tickets_far"]
 
@@ -21,11 +21,12 @@ def make_training(data_dir, base, n_total, jira_share, seed):
         try: base._check(t, ["x"]); return True
         except Exception: return False
     items = collections.defaultdict(list)
-    for l in gzip.open(os.path.join(data_dir, "jira_componentes_muestra.jsonl.gz"), "rt", encoding="utf-8"):
-        d = json.loads(l)
-        if d["repo"] in ("Jira", "MongoDB", "RedHat", "Qt", "Apache"):
-            t = (d["summary"] or "") + ". " + (d["desc"] or "").replace("\n", " ")[:250]
-            items[(d["repo"], d["key"].split("-")[0])].append((t, d["component"]))
+    with gzip.open(os.path.join(data_dir, "jira_componentes_muestra.jsonl.gz"), "rt", encoding="utf-8") as source:
+        for l in source:
+            d = json.loads(l)
+            if d["repo"] in ("Jira", "MongoDB", "RedHat", "Qt", "Apache"):
+                t = (d["summary"] or "") + ". " + (d["desc"] or "").replace("\n", " ")[:250]
+                items[(d["repo"], d["key"].split("-")[0])].append((t, d["component"]))
     pool_rows = []; pools = {}
     for g, v in items.items():
         c = collections.Counter(x for _, x in v); good = [x for x in c if c[x] >= 30]
@@ -39,8 +40,9 @@ def make_training(data_dir, base, n_total, jira_share, seed):
         seen.add(t); tr.append((t, c)); cand[t] = [x for x in pools[g] if x != c]
         if len(tr) >= n_j: break
     orig = collections.defaultdict(list)
-    for l in open(os.path.join(data_dir, "train.jsonl"), encoding="utf-8"):
-        r = json.loads(l); orig[r["source"]].append(r)
+    with open(os.path.join(data_dir, "train.jsonl"), encoding="utf-8") as source:
+        for l in source:
+            r = json.loads(l); orig[r["source"]].append(r)
     labs = {k: sorted({r["label"] for r in v}) for k, v in orig.items()}
     per = (n_total - len(tr)) // len(orig); n_o = 0
     for k, v in orig.items():
@@ -74,7 +76,7 @@ def install_lists(cand):
 def evaluate(zp, tests_dir, limit=None, shuffled=False):
     res = {}
     for t in TESTS:
-        items = json.load(open(os.path.join(tests_dir, f"{t}.json"), encoding="utf-8")); rows = []
+        items = json.loads((Path(tests_dir) / f"{t}.json").read_text(encoding="utf-8")); rows = []
         for i in sample(items)[:limit]:
             o = list(items[i]["options"])
             if shuffled: random.Random(1000 + i).shuffle(o)
@@ -86,7 +88,7 @@ def evaluate(zp, tests_dir, limit=None, shuffled=False):
 def metrics(res, tests_dir):
     dec = []; ch = []; sw = []; cf = []; ms = []; per = {}
     for t in TESTS:
-        items = json.load(open(os.path.join(tests_dir, f"{t}.json"), encoding="utf-8")); pd = []
+        items = json.loads((Path(tests_dir) / f"{t}.json").read_text(encoding="utf-8")); pd = []
         for r in res[t]:
             g = items[r["i"]]["gold"]; ok_ = r["choice"] == g; dec.append(ok_); pd.append(ok_); ms.append(r["ms"])
             if g is not None: ch.append(max(r["p"], key=r["p"].get) == g)
@@ -98,7 +100,8 @@ def metrics(res, tests_dir):
 
 def run_config(name, base, data_dir, tests_dir, out_dir, n_total, steps, jira_share, seed, frozen=0, limit=None):
     path = os.path.join(out_dir, name + ".json")
-    if os.path.exists(path): return json.load(open(path))
+    if os.path.exists(path):
+        return json.loads(Path(path).read_text())
     texts, labels, cand, mix = make_training(data_dir, base, n_total, jira_share, seed)
     install_lists(cand)
     t0 = time.time()
@@ -107,5 +110,6 @@ def run_config(name, base, data_dir, tests_dir, out_dir, n_total, steps, jira_sh
     model.save(os.path.join(out_dir, name + "_model"))
     m = metrics(evaluate(model, tests_dir, limit), tests_dir)
     m.update({"name": name, "n_total": n_total, "steps": steps, "jira_share": jira_share, "seed": seed, "mix": mix, "training_seconds": round(secs)})
-    json.dump(m, open(path, "w"), ensure_ascii=False, indent=1)
+    with open(path, "w") as output:
+        json.dump(m, output, ensure_ascii=False, indent=1)
     return m
