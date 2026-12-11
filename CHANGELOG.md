@@ -10,6 +10,11 @@ version is published.
 
 ## [Unreleased]
 
+### Changed
+
+- Require Python 3.11 or newer. Python 3.12 is recommended for new installations.
+  ZeroPoint 2.0.0 remains available for Python 3.10 without ongoing support for that interpreter.
+
 ## [2.0.0] - 2026-12-01
 
 2.0 has a new model. The code you write does not change, and models saved by 1.x still load, but the same text can
