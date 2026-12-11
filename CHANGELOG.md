@@ -10,10 +10,18 @@ version is published.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-11
+
 ### Changed
 
 - Require Python 3.11 or newer. Python 3.12 is recommended for new installations.
   ZeroPoint 2.0.0 remains available for Python 3.10 without ongoing support for that interpreter.
+
+### Fixed
+
+- Close files reliably in training and benchmark scripts.
+- Raise the Tetris example's minimum versions of `requests` and `tqdm` to cover the advisories flagged by Scorecard.
+- Refresh the hashed CI dependency pins, including the supported `filelock` version.
 
 ## [2.0.0] - 2026-12-01
 
@@ -161,7 +169,8 @@ First release.
 - Benchmark against similarity with the same encoder and against Laya, with the scripts to rebuild it.
 - Documentation site at <https://javihaus.github.io/zeropoint/>.
 
-[Unreleased]: https://github.com/Javihaus/zeropoint/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Javihaus/zeropoint/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Javihaus/zeropoint/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Javihaus/zeropoint/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Javihaus/zeropoint/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Javihaus/zeropoint/compare/v0.2.0...v1.0.0

@@ -4,10 +4,13 @@
 
 Security fixes go into the latest release. Earlier versions are not patched; the fix is to upgrade.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| < 1.0   | :x:                |
+| Version | Security support |
+| ------- | ---------------- |
+| 2.1.x   | Latest supported release line |
+| 2.0.x   | Upgrade to 2.1.x |
+| 1.x and earlier | Upgrade to 2.1.x |
+
+ZeroPoint 2.1 requires Python 3.11 or newer. ZeroPoint 2.0.0 remains available on PyPI for Python 3.10.
 
 ## Reporting a vulnerability
 
