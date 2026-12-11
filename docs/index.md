@@ -13,7 +13,8 @@ the list or the text has nothing to do with the task.
 pip install zeropoint
 ```
 
-ZeroPoint needs Python 3.10 or newer and runs on Linux, macOS and Windows, with
+ZeroPoint requires Python 3.11 or newer. Use Python 3.12 for new installations.
+It runs on Linux, macOS and Windows, with
 [ONNX Runtime](https://onnxruntime.ai). The package holds the model (89 MB); nothing is downloaded when it runs.
 PyTorch is only needed to [adapt it to your labels](calibration.md).
 

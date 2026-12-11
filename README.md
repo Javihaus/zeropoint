@@ -79,7 +79,7 @@ Routing a support ticket, finding the intent behind a request, sending a documen
 ## Quick start
 
 
-1. Install the package:
+1. Install the package with Python 3.11 or newer. Python 3.12 is recommended for new installations.
    
 ```python
 pip install zeropoint
